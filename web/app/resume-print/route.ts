@@ -18,6 +18,13 @@ const brief = (h: string) => {
   return head.length >= 16 ? head : h;
 };
 
+/** 打印版专属摘要:能力面(全栈/AI工程/多Agent)总述 + 三段战绩融合,比线上 hero 版更聚焦投递 */
+const PRINT_SUMMARY =
+  "AI 应用架构师,大企业 × AI 初创双重经验。" +
+  "全栈能力:Java/TypeScript/Python/Rust 四语言全线,从产品设计→前后端→K8s 部署独立闭环(本简历站即个人全栈作品,含 AI 问答与 PDF 导出全链路);" +
+  "AI 工程:Agent Harness 二开(自研类 Claude Code 的开源 CCode)、多 Agent 落地(SubAgent 并行 + 企业级多角色协同,3 人小组端到端交付 50 万级项目)、记忆与上下文工程、MCP/RAG/评测体系全链路实战。" +
+  "三段战绩:蓝凌企业级 Agent 工作台 0→1(140+ 人使用,研发人效 +40%);Lessie 全球首个 People Search Agent 工程基建(日均 100 亿+ Token);讯飞 4 年大规模系统(业务营收 2.1 亿→9 亿)。PMP 认证。";
+
 const sec = (title: string, no: string) =>
   `<div class="sc-t"><span class="sc-no">${no}</span>${title}<span class="sc-line"></span></div>`;
 
@@ -168,7 +175,7 @@ export async function GET() {
     .replace("{{NAME}}", esc(p.name))
     .replace("{{HEADLINE}}", esc(p.headline))
     .replace("{{CONTACT_LINES}}", contact)
-    .replace("{{SUMMARY}}", esc(p.summary))
+    .replace("{{SUMMARY}}", PRINT_SUMMARY)
     .replace("{{TAGS}}", (p.tags ?? []).map((t) => `<span class="tag">${esc(t)}</span>`).join(""))
     .replace("{{SKILL_ROWS}}", skillRows)
     .replace("{{PROJECT_CARDS}}", projectCards)
