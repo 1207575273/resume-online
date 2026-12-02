@@ -46,3 +46,16 @@ model ResumeVersion {
   @@index([resumeId, status])
   @@map("resume_versions")
 }
+
+/// 页面访问明细:隐私考虑只存 IP 哈希(不可还原),UV 按 ipHash 去重
+model PageView {
+  id        Int      @id @default(autoincrement())
+  ipHash    String   @map("ip_hash")
+  path      String   @default("/")
+  day       String   @map("day") // YYYY-MM-DD,冗余列加速按日聚合
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([day])
+  @@index([day, ipHash])
+  @@map("page_views")
+}
