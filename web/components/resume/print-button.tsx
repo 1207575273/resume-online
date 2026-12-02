@@ -21,7 +21,7 @@ export function PrintButton() {
       const url = URL.createObjectURL(blob);
       const anchor = Object.assign(document.createElement("a"), {
         href: url,
-        download: "杨胜-AI应用架构师-简历.pdf",
+        download: "杨胜-AI全栈工程师-简历.pdf",
       });
       anchor.click();
       URL.revokeObjectURL(url);
