@@ -18,12 +18,12 @@ const brief = (h: string) => {
   return head.length >= 16 ? head : h;
 };
 
-/** 打印版专属摘要:能力面(全栈/AI工程/多Agent)总述 + 三段战绩融合,比线上 hero 版更聚焦投递 */
+/** 打印版专属摘要(精炼版):能力面 + 三段战绩,一段读完 */
 const PRINT_SUMMARY =
   "AI 应用架构师,大企业 × AI 初创双重经验。" +
-  "全栈能力:Java/TypeScript/Python/Rust 四语言全线,从产品设计→前后端→K8s 部署独立闭环(本简历站即个人全栈作品,含 AI 问答与 PDF 导出全链路);" +
-  "AI 工程:Agent Harness 二开(自研类 Claude Code 的开源 CCode)、多 Agent 落地(SubAgent 并行 + 企业级多角色协同,3 人小组端到端交付 50 万级项目)、记忆与上下文工程、MCP/RAG/评测体系全链路实战。" +
-  "三段战绩:蓝凌企业级 Agent 工作台 0→1(140+ 人使用,研发人效 +40%);Lessie 全球首个 People Search Agent 工程基建(日均 100 亿+ Token);讯飞 4 年大规模系统(业务营收 2.1 亿→9 亿)。PMP 认证。";
+  "全栈:Java/TypeScript/Python/Rust 四语言,产品设计→前后端→K8s 独立闭环;" +
+  "AI 工程:Agent Harness 二开(自研开源 CCode)、多 Agent 落地(3 人小组交付 50 万级项目)、记忆与上下文工程、MCP/RAG 全链路。" +
+  "战绩:蓝凌企业级 Agent 工作台 0→1(140+ 人使用);Lessie 全球首个 People Search Agent 基建(日均 100 亿+ Token);讯飞 4 年大规模系统(营收 2.1 亿→9 亿)。";
 
 const sec = (title: string, no: string) =>
   `<div class="sc-t"><span class="sc-no">${no}</span>${title}<span class="sc-line"></span></div>`;
@@ -63,6 +63,15 @@ export async function GET() {
 
   /** 打印版重点项目精修文案(比线上滚动卡更丰富;命中走手写稿,未命中走 API 原文) */
   const PRINT_OVERRIDES: Array<{ match: RegExp; description: string; highlights: string[] }> = [
+    {
+      match: /open-go-work/i,
+      description:
+        "自建 Cloud Agent 平台：IM（微信 iLink）+ Web 双通道同一数字员工，Claude Code 长驻进程池驱动，FastAPI + React 四层架构。",
+      highlights: [
+        "企业级 Agent Runtime 能力：30 分钟+长任务 · 热审批 MCP · 中断恢复（三保险+消息回滚）",
+        "Teamspace 思路的开源独立复刻——企业内主导验证，离职后从零构建",
+      ],
+    },
     {
       match: /teamspace/i,
       description:
@@ -120,6 +129,7 @@ export async function GET() {
     pick(/teamspace/i),
     pick(/lessie/i),
     pick(/ccode/i),
+    pick(/open-go-work/i),
     skillMergeCard,
     pick(/渲染引擎/),
   ].filter((x): x is NonNullable<typeof x> => Boolean(x));
