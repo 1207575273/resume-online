@@ -68,8 +68,7 @@ export async function GET() {
       description:
         "自建 Cloud Agent 平台：IM（微信 iLink）+ Web 双通道同一数字员工，Claude Code 长驻进程池驱动，FastAPI + React 四层架构。",
       highlights: [
-        "企业级 Agent Runtime 能力：30 分钟+长任务 · 热审批 MCP · 中断恢复（三保险+消息回滚）",
-        "Teamspace 思路的开源独立复刻——企业内主导验证，离职后从零构建",
+        "企业级 Runtime 能力（30 分钟+长任务 · 热审批 MCP · 中断恢复），Teamspace 思路的开源独立复刻",
       ],
     },
     {
