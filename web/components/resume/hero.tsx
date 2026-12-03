@@ -10,13 +10,21 @@ interface HeroProps {
   profile: ResumeProfile;
 }
 
-/** 简介取前两句作为一句话陈述，控制 Hero 信息量 */
-function firstSentences(summary: string, count = 2): string {
+/** 简介按分号拆为要点行:前 3 段(时间线)编号展示,「公司:」前缀加粗;其余作尾注 */
+function summaryPoints(summary: string): { points: Array<[lead: string, rest: string]>; tail: string } {
   return summary
-    .split(/(?<=[。；])/)
-    .slice(0, count)
-    .join("")
-    .trim();
+    .split(/[;；]/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .reduce<{ points: Array<[string, string]>; tail: string }>(
+      (acc, part) => {
+        const m = part.match(/^(20\d{2}[^:：]+[:：])(.*)$/);
+        if (m) acc.points.push([m[1], m[2]]);
+        else acc.tail += (acc.tail ? "；" : "") + part;
+        return acc;
+      },
+      { points: [], tail: "" },
+    );
 }
 
 export function Hero({ profile }: HeroProps) {
@@ -62,12 +70,34 @@ export function Hero({ profile }: HeroProps) {
           </p>
         )}
 
-        <p
-          className="animate-in fade-in duration-1000 fill-mode-both mx-auto mt-6 max-w-[34em] leading-relaxed text-[var(--text-dim)]"
+        <div
+          className="animate-in fade-in duration-1000 fill-mode-both mx-auto mt-7 max-w-[880px] px-2 text-left"
           style={{ animationDelay: "400ms" }}
         >
-          {firstSentences(profile.summary)}
-        </p>
+          {(() => {
+            const { points, tail } = summaryPoints(profile.summary);
+            return (
+              <>
+                <ol className="space-y-1.5">
+                  {points.map(([lead, rest], index) => (
+                    <li key={lead} className="hero-point">
+                      <span className="hero-point-idx" aria-hidden>{index + 1}</span>
+                      <span className="text-[13.5px] leading-relaxed">
+                        <b className="font-semibold text-[var(--text)]">{lead}</b>
+                        <span className="text-[var(--text-dim)]">{rest}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                {tail && (
+                  <p className="mt-3 pl-[1.5rem] text-[13px] leading-relaxed text-[var(--text-dim)] opacity-85">
+                    {tail}
+                  </p>
+                )}
+              </>
+            );
+          })()}
+        </div>
 
         <div
           className="animate-in fade-in duration-1000 fill-mode-both mt-10 flex flex-wrap items-center justify-center gap-3"

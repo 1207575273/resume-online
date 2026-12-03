@@ -670,3 +670,19 @@
     display: none;
   }
 }
+
+/* ========== Hero 简介要点行(编号 123,与技能区同语言) ========== */
+.hero-point {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+.hero-point-idx {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #91e600;
+  min-width: 0.85rem;
+  text-align: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
