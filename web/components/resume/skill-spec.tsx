@@ -12,7 +12,7 @@ import type { SkillGroup, SkillItem } from "@/lib/resume-types";
 export function SkillSpec({ groups }: { groups: SkillGroup[] }) {
   return (
     <section id="skills" className="py-20 md:py-28" aria-labelledby="skills-heading">
-      <div className="mx-auto max-w-[1080px] px-5 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-7">
         <h2
           id="skills-heading"
           className="mb-10 text-4xl font-semibold tracking-tight md:mb-14 md:text-[2.6rem]"
@@ -79,15 +79,15 @@ function EvidenceRows({ skills }: { skills: SkillItem[] }) {
 
   return (
     <div>
-      <ul>
-        {core.map((skill) => (
+      <ol className="mt-1.5">
+        {core.map((skill, index) => (
           <li key={skill.name} className="ev-row">
+            <span className="ev-idx" aria-hidden>{index + 1}</span>
             <span className="ev-skill">{skill.name}</span>
-            <span className="ev-dash" aria-hidden />
             <span className="ev-proof">{skill.proof}</span>
           </li>
         ))}
-      </ul>
+      </ol>
       {rest.length > 0 && (
         <p className="ev-rest">另有 {rest.map((skill) => skill.name).join(" · ")}</p>
       )}
