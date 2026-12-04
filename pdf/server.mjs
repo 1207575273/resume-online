@@ -10,6 +10,10 @@ import http from "node:http";
 import { chromium } from "playwright-core";
 
 const PORT = Number(process.env.PORT ?? 3002);
+// 下载文件名:filename*(RFC 5987)中文,现代浏览器优先采用;老浏览器回退 ASCII filename
+const PDF_FILENAME_CN = "杨胜-AI全栈工程师-简历.pdf";
+const CONTENT_DISPOSITION =
+  `attachment; filename="CodeYang-Resume.pdf"; filename*=UTF-8''${encodeURIComponent(PDF_FILENAME_CN)}`;
 const PAGE_URL = process.env.PDF_PAGE_URL ?? "http://web:3000/resume-print";
 const VERSION_URL = process.env.RESUME_VERSION_URL ?? "http://server:3001/api/v1/resume/codeyang";
 const MAX_CACHE = 5;
@@ -83,7 +87,7 @@ http
       const { buf, cached } = await getPdfForVersion(version);
       res.writeHead(200, {
         "content-type": "application/pdf",
-        "content-disposition": 'attachment; filename="CodeYang-Resume.pdf"',
+        "content-disposition": CONTENT_DISPOSITION,
         "cache-control": "no-cache", // 每次带 If-None-Match 校验,版本变即重下
         etag,
         "x-pdf-cached": cached ? "hit" : "render",
