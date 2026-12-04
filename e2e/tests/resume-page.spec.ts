@@ -41,7 +41,11 @@ test.describe("在线简历首页", () => {
   });
 
   test("提供打印/下载 PDF 入口", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "下载 PDF" })).toBeVisible();
+    // 原生直链下载(iOS 兼容:不用 fetch→blob,服务端 attachment 头直接触发下载)
+    const download = page.getByRole("link", { name: "下载 PDF" });
+    await expect(download).toBeVisible();
+    await expect(download).toHaveAttribute("href", "/resume.pdf");
+    await expect(download).toHaveAttribute("download", "杨胜-AI全栈工程师-简历.pdf");
   });
 
   test("SEO 基础标签与结构化数据", async ({ page }) => {
