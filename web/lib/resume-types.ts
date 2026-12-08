@@ -51,6 +51,8 @@ export interface ExperienceItem {
   companyUrl?: string;
   /** 背调联系人(经历左列展示,电话掩码) */
   reference?: ExperienceReference;
+  /** 主要成果(数字指标短句列表,渲染为成果行) */
+  outcomes?: string[];
   /** 公司名旁的小标签（如「百得思维 · 讯飞子公司 · 内包」），说明用工主体 */
   companyTag?: string;
   role: string;

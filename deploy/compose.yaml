@@ -6,6 +6,7 @@ name: codeyang-resume
 
 services:
   db:
+    mem_limit: 768m
     image: postgres:18-alpine
     restart: unless-stopped
     labels:
@@ -31,6 +32,7 @@ services:
     networks: [internal]
 
   server:
+    mem_limit: 640m
     build:
       context: ..
       dockerfile: server/Dockerfile
@@ -58,6 +60,7 @@ services:
     networks: [internal]
 
   web:
+    mem_limit: 640m
     build:
       context: ..
       dockerfile: web/Dockerfile
@@ -81,6 +84,7 @@ services:
     networks: [internal]
 
   pdf:
+    mem_limit: 1536m
     # PDF 导出(独立渲染链):加载 web 的 /resume-print 打印模板 → A4 PDF,支持直接下载
     build:
       context: ../pdf
@@ -100,6 +104,7 @@ services:
     networks: [internal]
 
   chat:
+    mem_limit: 1g
     build:
       context: ..
       dockerfile: chat/Dockerfile
@@ -131,6 +136,7 @@ services:
     networks: [internal]
 
   nginx:
+    mem_limit: 128m
     image: nginx:1.27-alpine
     extra_hosts:
       # PDF 导出服务暂跑在宿主机 :3002（node pdf-host.mjs），容器化后再切回 pdf:3002
