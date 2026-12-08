@@ -30,7 +30,20 @@ test.describe("在线简历首页", () => {
     await expect(page.locator("[data-slot='card']").first()).toBeVisible();
   });
 
-  test("提供打印/下载 PDF 入口（单按钮 + 版本选单）", async ({ page }) => {
+  test("提供打印/下载 PDF 入口（单按钮 + 版本选单）", async ({ page, request }) => {
+    // 核心约束:直链常在——服务端渲染的初始 HTML(未经任何 JS)就含两个原生 <a download> 直链,
+    // 爬虫/无 JS/不点开选单右键另存都能拿到链接
+    const ssr = await request.get("/");
+    expect(ssr.status()).toBe(200);
+    const html = await ssr.text();
+    for (const [href, file] of [
+      ["/resume.pdf", "杨胜-AI全栈工程师-简历.pdf"],
+      ["/resume-java.pdf", "杨胜-Java方向-简历.pdf"],
+    ]) {
+      expect(html).toContain(`href="${href}"`);
+      expect(html).toContain(`download="${file}"`);
+    }
+
     // 单按钮展开选单;选单项仍是原生 <a href download> 直链(iOS 兼容,JS 只管开合)
     const trigger = page.getByRole("button", { name: "下载简历" });
     await expect(trigger).toBeVisible();

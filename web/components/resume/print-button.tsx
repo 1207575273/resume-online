@@ -8,6 +8,8 @@ import { ChevronDown, FileDown } from "lucide-react";
  * 选单项是原生 <a href download> 直链——iOS Safari 走系统下载管理器直接存「文件」，
  * 不用 fetch→blob→a[download]（线上踩坑 ae02671：手机点后跳 blob UUID 死链）。
  * JS 只负责选单开合，绝不参与下载本身。
+ * 直链常在：选单永远渲染进 SSR 初始 HTML，默认 hidden 属性收起、打开只切显隐——
+ * 爬虫 / 无 JS / 不点开选单右键另存的场景都能拿到链接（不做成「打开才挂载」）。
  * 桌面与触屏同为点击展开（不做 hover-only，触屏没 hover）；ESC / 点选单外 /
  * 焦点移出选单收起，ESC 收起时把焦点还给主按钮；窄屏选单宽度受 vw 约束不溢出。
  */
@@ -66,27 +68,27 @@ export function PrintButton() {
         />
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          aria-label="选择简历版本"
-          className="absolute left-1/2 top-full z-[80] mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-[rgba(145,230,0,0.35)] bg-white p-1.5 shadow-[0_18px_50px_-18px_rgba(37,44,53,0.4)]"
-        >
-          {VARIANTS.map((v) => (
-            <a
-              key={v.href}
-              role="menuitem"
-              href={v.href}
-              download={v.file}
-              onClick={() => setOpen(false)}
-              className="flex flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-colors duration-150 hover:bg-[rgba(244,251,232,0.85)]"
-            >
-              <span className="text-[13.5px] font-semibold text-[var(--text)]">{v.label}</span>
-              <span className="block max-w-full truncate text-[11px] text-[var(--text-dim)]">{v.file}</span>
-            </a>
-          ))}
-        </div>
-      )}
+      {/* 永远渲染(SSR 直链常在),默认 hidden 收起,打开只切显隐——JS 不挂载/卸载节点 */}
+      <div
+        role="menu"
+        aria-label="选择简历版本"
+        hidden={!open}
+        className="absolute left-1/2 top-full z-[80] mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-[rgba(145,230,0,0.35)] bg-white p-1.5 shadow-[0_18px_50px_-18px_rgba(37,44,53,0.4)]"
+      >
+        {VARIANTS.map((v) => (
+          <a
+            key={v.href}
+            role="menuitem"
+            href={v.href}
+            download={v.file}
+            onClick={() => setOpen(false)}
+            className="flex flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-colors duration-150 hover:bg-[rgba(244,251,232,0.85)]"
+          >
+            <span className="text-[13.5px] font-semibold text-[var(--text)]">{v.label}</span>
+            <span className="block max-w-full truncate text-[11px] text-[var(--text-dim)]">{v.file}</span>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
