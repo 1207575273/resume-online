@@ -26,12 +26,13 @@ export function SiteNav() {
 
   return (
     <nav className={`site-nav no-print ${scrolled ? "scrolled" : ""}`} aria-label="站内导航">
-      <div className="mx-auto flex max-w-[1080px] items-center justify-between px-6">
+      {/* 窄屏自适应:间距/内距收紧 + 链接 nowrap+truncate(极端窄宽出省略号,绝不换行截高) */}
+      <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-2 px-4 sm:px-6">
         <a
           href="#top"
           aria-label="回到顶部"
           title="回到顶部"
-          className={`flex size-9 items-center justify-center rounded-full transition-all duration-300 ${
+          className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
             showTop
               ? "pointer-events-auto text-[var(--text-dim)] opacity-100 hover:bg-[rgba(208,249,59,0.22)] hover:text-[#5a7a00]"
               : "pointer-events-none opacity-0"
@@ -39,9 +40,9 @@ export function SiteNav() {
         >
           <ArrowUp className="size-[18px]" aria-hidden />
         </a>
-        <div className="flex items-center gap-5 md:gap-7">
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-4 md:gap-7">
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="nav-link">
+            <a key={link.href} href={link.href} className="nav-link min-w-0 truncate">
               {link.label}
             </a>
           ))}

@@ -33,16 +33,18 @@ export function Hero({ profile }: HeroProps) {
       <HeroParallax>
         <ParticleField />
 
-        <div className="hero-content relative z-10 mx-auto max-w-[880px] px-6 text-center">
+        {/* 手机端(max-sm)按 order 重排:标签/定位行之后直接按钮组(上移首屏),简介退到其后;
+            桌面端 order 全部失效,维持原有 DOM 顺序(简介在按钮组之前) */}
+        <div className="hero-content relative z-10 mx-auto flex max-w-[880px] flex-col px-6 text-center">
         <h1
-          className="animate-in fade-in slide-in-from-bottom-6 duration-1000 fill-mode-both mt-5 text-[clamp(3.4rem,9vw,5.6rem)] leading-none font-bold tracking-normal"
+          className="animate-in fade-in slide-in-from-bottom-6 duration-1000 fill-mode-both max-sm:order-1 mt-5 text-[clamp(3.4rem,9vw,5.6rem)] leading-none font-bold tracking-normal"
           style={{ animationDelay: "160ms" }}
         >
           <HeroName>{profile.name}</HeroName>
         </h1>
 
         <p
-          className="animate-in fade-in slide-in-from-bottom-6 duration-1000 fill-mode-both mt-6 text-xl font-medium text-[var(--text)] md:text-2xl"
+          className="animate-in fade-in slide-in-from-bottom-6 duration-1000 fill-mode-both max-sm:order-2 mt-6 text-xl font-medium text-[var(--text)] md:text-2xl"
           style={{ animationDelay: "280ms" }}
         >
           {profile.headline}
@@ -50,7 +52,7 @@ export function Hero({ profile }: HeroProps) {
 
         {profile.tags && profile.tags.length > 0 && (
           <div
-            className="animate-in fade-in slide-in-from-bottom-4 duration-1000 fill-mode-both mt-5 flex flex-wrap items-center justify-center gap-2"
+            className="animate-in fade-in slide-in-from-bottom-4 duration-1000 fill-mode-both max-sm:order-3 mt-5 flex flex-wrap items-center justify-center gap-2"
             style={{ animationDelay: "360ms" }}
           >
             {profile.tags.map((tag) => (
@@ -63,7 +65,7 @@ export function Hero({ profile }: HeroProps) {
 
         {profile.location && (
           <p
-            className="animate-in fade-in duration-1000 fill-mode-both mt-4 text-[14px] text-[var(--text-dim)]"
+            className="animate-in fade-in duration-1000 fill-mode-both max-sm:order-4 mt-4 text-[14px] text-[var(--text-dim)]"
             style={{ animationDelay: "400ms" }}
           >
             {profile.location}
@@ -71,7 +73,7 @@ export function Hero({ profile }: HeroProps) {
         )}
 
         <div
-          className="animate-in fade-in duration-1000 fill-mode-both mx-auto mt-7 max-w-[880px] px-2 text-left"
+          className="animate-in fade-in duration-1000 fill-mode-both max-sm:order-6 mx-auto mt-7 max-w-[880px] px-2 text-left"
           style={{ animationDelay: "400ms" }}
         >
           {(() => {
@@ -99,32 +101,38 @@ export function Hero({ profile }: HeroProps) {
           })()}
         </div>
 
+        {/* 手机端:下载主按钮(绿色,独占一行)在前,联系方式+GitHub 降为描边次按钮同行随后;
+            桌面端恢复原行式布局与原顺序(联系方式绿色主按钮 → GitHub → 下载) */}
         <div
-          className="animate-in fade-in duration-1000 fill-mode-both mt-10 flex flex-wrap items-center justify-center gap-3"
+          className="animate-in fade-in duration-1000 fill-mode-both max-sm:order-5 mt-10 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center"
           style={{ animationDelay: "520ms" }}
         >
-          <ContactTrigger className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-6 py-2.5 text-[15px] font-semibold text-[#0e0e0e] transition-opacity duration-200 hover:opacity-85">
-            联系方式
-          </ContactTrigger>
-          {profile.links
-            .filter((link) => /github/i.test(link.url))
-            .map((link) => (
-              <a
-                key={link.url}
-                href={link.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-[15px] text-[var(--text-dim)] transition-colors duration-200 hover:border-[var(--text-dim)] hover:text-[var(--text)]"
-              >
-                {link.label.split(" ")[0]}
-                <ArrowUpRight className="size-3.5" aria-hidden />
-              </a>
-            ))}
-          <PrintButton />
+          <div className="flex w-full justify-center sm:order-3 sm:w-auto">
+            <PrintButton />
+          </div>
+          <div className="flex items-center justify-center gap-3 sm:order-1">
+            <ContactTrigger className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-[15px] text-[var(--text-dim)] transition-colors duration-200 hover:border-[var(--text-dim)] hover:text-[var(--text)] sm:border-transparent sm:bg-[var(--accent-solid)] sm:px-6 sm:font-semibold sm:text-[#0e0e0e] sm:hover:border-transparent sm:hover:text-[#0e0e0e] sm:hover:opacity-85 sm:transition-opacity">
+              联系方式
+            </ContactTrigger>
+            {profile.links
+              .filter((link) => /github/i.test(link.url))
+              .map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-[15px] text-[var(--text-dim)] transition-colors duration-200 hover:border-[var(--text-dim)] hover:text-[var(--text)]"
+                >
+                  {link.label.split(" ")[0]}
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </a>
+              ))}
+          </div>
         </div>
 
         <p
-          className="animate-in fade-in duration-1000 fill-mode-both mt-14 text-[13px] text-[var(--text-dim)]"
+          className="animate-in fade-in duration-1000 fill-mode-both max-sm:order-7 mt-14 text-[13px] text-[var(--text-dim)]"
           style={{ animationDelay: "680ms" }}
         >
           向下滚动查看经历与项目

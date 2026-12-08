@@ -1,4 +1,5 @@
 import { formatPeriod } from "@/lib/api";
+import { VisitBadge } from "@/components/resume/visit-badge";
 import type { EducationItem, ResumeProfile } from "@/lib/resume-types";
 
 /** 教育区：单行规格记录——学校 · 专业在左，时间靠右 */
@@ -49,6 +50,10 @@ export function SiteFooter({
 
   return (
     <footer className="border-t border-[var(--hairline)] py-10">
+      {/* 浏览统计 pill:自左下悬浮移入页脚(手机端曾与「问 AI」悬浮按钮同排互挡),独占一行 */}
+      <div className="mx-auto mb-5 max-w-[1080px] px-5 sm:px-6">
+        <VisitBadge />
+      </div>
       <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-4 px-5 text-[13.5px] text-[var(--text-dim)] sm:px-6">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           {profile.email && (
