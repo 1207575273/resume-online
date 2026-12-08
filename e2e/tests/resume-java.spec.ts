@@ -74,6 +74,19 @@ test.describe("Java 方向 PDF 路由", () => {
     expect((await response.body()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
   });
 
+  test("两份 PDF 页数 ≤4(内容恢复后页数上限放宽)", async ({ request }) => {
+    // Chromium 生成的 Pages 树带未压缩 /Count N(页面对象计数),取最大值即总页数
+    for (const route of ["/resume.pdf", "/resume-java.pdf"]) {
+      const response = await request.get(`${PDF_BASE}${route}`);
+      expect(response.status()).toBe(200);
+      const latin = (await response.body()).toString("latin1");
+      const counts = [...latin.matchAll(/\/Count (\d+)/g)].map((m) => Number(m[1]));
+      const pages = Math.max(...counts);
+      expect(pages).toBeGreaterThan(0);
+      expect(pages).toBeLessThanOrEqual(4);
+    }
+  });
+
   test("首页下载选单:桌面与手机视口点选项均触发原生下载", async ({ page }) => {
     // 走首页真实访客路径:点主按钮展开选单 → 点选项(原生 <a download> 直链)触发下载;
     // 手机视口同时覆盖窄屏选单不溢出、点击交互可用(非 hover-only)。

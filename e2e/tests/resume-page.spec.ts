@@ -206,3 +206,26 @@ test.describe("server API", () => {
     expect([401, 403]).toContain(response.status());
   });
 });
+
+test.describe("AI 版打印页(/resume-print)", () => {
+  test("区块顺序统一且恢复内容在场:技能→职业履历→项目经历→教育", async ({ page }) => {
+    await page.goto("/resume-print");
+
+    // 统一区块顺序:基本情况(头部) → 技能 → 职业履历 → 项目经历 → 教育/认证收尾
+    const titles = (await page.locator(".sc-t").allTextContents()).map((t) =>
+      t.replace(/\d+/g, "").trim(),
+    );
+    expect(titles).toEqual(["专业技能", "职业履历", "项目经历", "教育背景"]);
+
+    // 恢复检查:履历区带回 summary 定位行,Lessie 四条亮点未被去重删条
+    await expect(page.locator(".ex-sum").first()).toBeVisible();
+    await expect(
+      page.locator(".ex", { hasText: "指数引力" }).locator("li"),
+    ).toHaveCount(4, { timeout: 5000 });
+
+    // 恢复检查:landray-claw/本站 回卡,sp-skills/skill-hub 拆回两张独立卡
+    for (const name of ["landray-claw", "skill-hub", "sp-skills", "codeyang-resume"]) {
+      await expect(page.locator(".os-n", { hasText: name }).first()).toBeVisible();
+    }
+  });
+});
