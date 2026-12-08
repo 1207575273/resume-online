@@ -46,6 +46,12 @@ test.describe("在线简历首页", () => {
     await expect(download).toBeVisible();
     await expect(download).toHaveAttribute("href", "/resume.pdf");
     await expect(download).toHaveAttribute("download", "杨胜-AI全栈工程师-简历.pdf");
+
+    // 第二简历(Java 方向)直链并排:同款原生 <a download>,无 JS 菜单
+    const javaDownload = page.getByRole("link", { name: "下载 Java 版简历" });
+    await expect(javaDownload).toBeVisible();
+    await expect(javaDownload).toHaveAttribute("href", "/resume-java.pdf");
+    await expect(javaDownload).toHaveAttribute("download", "杨胜-Java方向-简历.pdf");
   });
 
   test("SEO 基础标签与结构化数据", async ({ page }) => {

@@ -94,6 +94,7 @@ services:
       resume.layer: "应用层"
     environment:
       PDF_PAGE_URL: http://web:3000/resume-print
+      PDF_PAGE_URL_JAVA: http://web:3000/resume-java-print
     depends_on:
       - web
     networks: [internal]
