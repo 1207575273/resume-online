@@ -144,7 +144,7 @@ test.describe("在线简历首页", () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
 
-    const badge = page.getByLabelText(/今日访问 \d+ 次/);
+    const badge = page.getByLabel(/今日访问 \d+ 次/);
     await expect(badge).toBeVisible({ timeout: 8000 });
     // 已退出左下悬浮,挂在页脚内
     expect(await badge.evaluate((el) => Boolean(el.closest("footer")))).toBe(true);

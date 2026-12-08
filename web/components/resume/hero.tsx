@@ -102,9 +102,12 @@ export function Hero({ profile }: HeroProps) {
         </div>
 
         {/* 手机端:下载主按钮(绿色,独占一行)在前,联系方式+GitHub 降为描边次按钮同行随后;
-            桌面端恢复原行式布局与原顺序(联系方式绿色主按钮 → GitHub → 下载) */}
+            桌面端恢复原行式布局与原顺序(联系方式绿色主按钮 → GitHub → 下载)。
+            z-20:flex 子项可用无定位 z-index——本容器的 animate-in(fill-mode both 残留
+            transform)形成层叠上下文会把选单 z-80 困住,简介区(order 靠后绘制)就会盖住
+            弹出选单;抬高层级后选单可正常压过简介/提示区 */}
         <div
-          className="animate-in fade-in duration-1000 fill-mode-both max-sm:order-5 mt-10 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center"
+          className="animate-in fade-in duration-1000 fill-mode-both max-sm:order-5 z-20 mt-10 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center"
           style={{ animationDelay: "520ms" }}
         >
           <div className="flex w-full justify-center sm:order-3 sm:w-auto">
