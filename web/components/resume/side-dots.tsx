@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const SECTIONS = [
   { href: "#top", label: "首页" },
   { href: "#skills", label: "技能" },
-  { href: "#projects", label: "项目" },
+  { href: "#projects", label: "项目经历" },
   { href: "#experience", label: "经历" },
   { href: "#education", label: "教育" },
 ];

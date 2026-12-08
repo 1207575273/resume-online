@@ -21,8 +21,9 @@ test.describe("在线简历首页", () => {
     // h1 后紧跟的副标题（headline）
     await expect(page.locator("main h1 + p")).toContainText("AI 应用架构师");
 
-    for (const section of ["技能", "经历", "项目", "教育"]) {
-      await expect(page.getByRole("heading", { name: new RegExp(section) })).toBeVisible();
+    // 整串锚定匹配:「经历」与「项目经历」是两个并列区块标题,子串正则会同时命中两个
+    for (const section of ["技能", "经历", "项目经历", "教育"]) {
+      await expect(page.getByRole("heading", { name: new RegExp(`^${section}$`) })).toBeVisible();
     }
     // 经历时间线与项目卡片至少各一条
     await expect(page.locator("article").first()).toBeVisible();

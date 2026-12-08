@@ -23,7 +23,7 @@ test.describe("Java 方向打印页", () => {
     await expect(page.locator(".hd-desc")).toContainText("PMP");
 
     // 分节结构：核心技能 → 职业履历 → 项目 → AI 应用 · 加分项 → 教育与认证
-    for (const title of ["核心技能", "职业履历", "项目", "AI 应用 · 加分项", "教育与认证"]) {
+    for (const title of ["核心技能", "职业履历", "项目经历", "AI 应用 · 加分项", "教育与认证"]) {
       await expect(page.locator(".sc-t", { hasText: title })).toBeVisible();
     }
 
