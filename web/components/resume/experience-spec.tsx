@@ -36,6 +36,31 @@ function ReferenceLine({ reference }: { reference?: ExperienceReference }) {
   );
 }
 
+/** 项目经历中的技术词高亮:命中词表加粗 + 深绿(安全:JSX 分段渲染,无 innerHTML) */
+const TECH_WORDS = [
+  "Claude Code", "LangChain4j", "LangChain", "LangGraph", "OpenClaw", "CCode",
+  "skill-hub", "SkillHub", "DeepAgent", "Agent Runtime", "Cloud Agents",
+  "MCP", "RAG", "K8s", "Kubernetes", "Dubbo3", "Dubbo2", "Spring Cloud",
+  "Kafka", "Flink", "LiteLLM", "Jenkins", "Stripe", "Python", "Java", "PaaS",
+  "OpenSandbox", "A2A", "vibe coding", "AI Native",
+];
+const TECH_RE = new RegExp(`(${TECH_WORDS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
+
+function RichText({ text }: { text: string }) {
+  const parts = text.split(TECH_RE);
+  return (
+    <>
+      {parts.map((part, i) =>
+        TECH_WORDS.includes(part) ? (
+          <b key={i} className="font-semibold text-[#5a7a00]">{part}</b>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** 右列小节标题(工作职责/项目经历/主要成果) */
 function SubHead({ children }: { children: React.ReactNode }) {
   return (
@@ -67,18 +92,18 @@ export function ExperienceSpec({ experiences }: { experiences: ExperienceItem[] 
         <div className="space-y-12">
           {experiences.map((exp, index) => (
             <Reveal key={`${exp.company}-${exp.start}`} delay={Math.min(index * 60, 180)}>
-              <article className="exp-card relative grid gap-x-10 gap-y-6 rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 md:grid-cols-[300px_1fr] md:p-8">
-                {/* ── 左列:时间 / 公司·官网 / 岗位 / 技能标签 / 证明人 ── */}
+              <article className="exp-card relative rounded-3xl border border-[var(--hairline)] bg-[var(--surface)] p-6 md:p-8">
+                {/* ── 纯纵向:公司 → 岗位·时间 → 技能标签 → 职责 → 工作 → 成果 → 证明人 ── */}
                 <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+                    <h3 className="text-xl leading-snug font-bold text-[var(--text)]">
+                      {exp.company}
+                      <CompanyLink url={exp.companyUrl} />
+                    </h3>
                     <p className="spec-time">{formatPeriod(exp.start, exp.end)}</p>
-                    <CompanyLink url={exp.companyUrl} />
                   </div>
-                  <h3 className="mt-2 text-lg leading-snug font-bold text-[var(--text)]">
-                    {exp.company}
-                  </h3>
                   <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[14.5px] text-[var(--text-dim)]">
-                    <span className="font-medium text-[var(--text)]">{exp.role}</span>
+                    <span className="font-semibold text-[var(--text)]">{exp.role}</span>
                     {exp.companyTag && <span className="chip font-normal">{exp.companyTag}</span>}
                   </p>
                   {exp.tech.length > 0 && (
@@ -91,11 +116,9 @@ export function ExperienceSpec({ experiences }: { experiences: ExperienceItem[] 
                       </ul>
                     </div>
                   )}
-                  <ReferenceLine reference={exp.reference} />
                 </div>
 
-                {/* ── 右列:工作职责 → 项目经历 → 主要成果 ── */}
-                <div className="min-w-0">
+                <div className="mt-6 min-w-0">
                   {exp.summary && (
                     <div className="mb-6">
                       <SubHead>工作职责</SubHead>
@@ -123,7 +146,7 @@ export function ExperienceSpec({ experiences }: { experiences: ExperienceItem[] 
                                     aria-hidden
                                     className="mt-[0.7em] h-px w-3.5 shrink-0 bg-[#91e600]/70"
                                   />
-                                  <span className="text-[var(--text)]/85">{h}</span>
+                                  <span className="text-[var(--text)]/85"><RichText text={h} /></span>
                                 </li>
                               ))}
                             </ul>
@@ -147,6 +170,7 @@ export function ExperienceSpec({ experiences }: { experiences: ExperienceItem[] 
                       </>
                     );
                   })()}
+                  <ReferenceLine reference={exp.reference} />
                 </div>
               </article>
             </Reveal>
