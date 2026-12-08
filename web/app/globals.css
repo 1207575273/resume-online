@@ -491,16 +491,8 @@
   animation-duration: 61s;
 }
 
-/* 手机端数字墙:单行滚动——两行在窄屏会错位+边缘裁半,收成一条线只剩左右自然渐隐;
-   桌面保持双行反向。第二行(反向行)窄屏隐藏。 */
-@media (max-width: 639px) {
-  .stat-marquee > div:nth-child(2) {
-    display: none;
-  }
-  .stat-track {
-    animation-duration: 38s;
-  }
-}
+/* 手机端数字墙:保持与桌面一致的 marquee 自动滚(2026-12-09 主人确认恢复;
+   曾按早期要求做过静态两列网格,后要求「跟电脑端一样滚动」) */
 .stat-chip-num {
   font-size: 1.3rem;
   font-weight: 700;
