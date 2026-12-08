@@ -74,22 +74,23 @@ test.describe("Java 方向 PDF 路由", () => {
     expect((await response.body()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
   });
 
-  test("首页双下载直链:桌面与手机视口均触发原生下载", async ({ page }) => {
-    // 走首页真实点击(原生 <a download> 直链),不经 request API——验证访客路径;
-    // 手机视口同时覆盖 flex-wrap 换行堆叠后按钮仍可点
+  test("首页下载选单:桌面与手机视口点选项均触发原生下载", async ({ page }) => {
+    // 走首页真实访客路径:点主按钮展开选单 → 点选项(原生 <a download> 直链)触发下载;
+    // 手机视口同时覆盖窄屏选单不溢出、点击交互可用(非 hover-only)
     for (const viewport of [
       { label: "桌面", size: { width: 1440, height: 900 } },
       { label: "手机", size: { width: 375, height: 667 } },
     ]) {
       await page.setViewportSize(viewport.size);
       await page.goto("/");
-      for (const [linkName, fileName] of [
-        ["下载 PDF 简历", "杨胜-AI全栈工程师-简历.pdf"],
-        ["下载 Java 版简历", "杨胜-Java方向-简历.pdf"],
+      for (const [label, fileName] of [
+        ["AI 全栈版", "杨胜-AI全栈工程师-简历.pdf"],
+        ["Java 方向版", "杨胜-Java方向-简历.pdf"],
       ]) {
+        await page.getByRole("button", { name: "下载简历" }).click();
         const [download] = await Promise.all([
           page.waitForEvent("download"),
-          page.getByRole("link", { name: linkName }).click(),
+          page.getByRole("menuitem", { name: new RegExp(label) }).click(),
         ]);
         expect(download.suggestedFilename()).toBe(fileName);
       }
