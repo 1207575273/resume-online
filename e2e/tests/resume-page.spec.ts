@@ -29,17 +29,6 @@ test.describe("在线简历首页", () => {
     await expect(page.locator("[data-slot='card']").first()).toBeVisible();
   });
 
-  test("主题可以在暗色与亮色间切换", async ({ page }) => {
-    const html = page.locator("html");
-    await expect(html).toHaveClass(/dark/);
-
-    await page.getByRole("button", { name: "切换主题" }).click();
-    await expect(html).not.toHaveClass(/dark/);
-
-    await page.getByRole("button", { name: "切换主题" }).click();
-    await expect(html).toHaveClass(/dark/);
-  });
-
   test("提供打印/下载 PDF 入口", async ({ page }) => {
     // 原生直链下载(iOS 兼容:不用 fetch→blob,服务端 attachment 头直接触发下载)
     const download = page.getByRole("link", { name: "下载 PDF" });
@@ -63,15 +52,10 @@ test.describe("在线简历首页", () => {
     expect(jsonLd).toContain("Person");
   });
 
-  test("截图存档：暗色全页", async ({ page }) => {
-    await page.screenshot({ path: "screenshots/home-dark-full.png", fullPage: true });
-    await page.screenshot({ path: "screenshots/home-dark-viewport.png", fullPage: false });
-  });
-
-  test("截图存档：亮色全页", async ({ page }) => {
-    await page.getByRole("button", { name: "切换主题" }).click();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: "screenshots/home-light-full.png", fullPage: true });
+  // 79fa7c0 全站视觉换血后为暖白+柠檬绿单主题(明暗切换已拆掉),截图存档不再分主题
+  test("截图存档：全页与视口", async ({ page }) => {
+    await page.screenshot({ path: "screenshots/home-full.png", fullPage: true });
+    await page.screenshot({ path: "screenshots/home-viewport.png", fullPage: false });
   });
 });
 
