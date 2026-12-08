@@ -128,12 +128,18 @@ services:
       ANTHROPIC_AUTH_TOKEN: ${ANTHROPIC_AUTH_TOKEN:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CHAT_MODEL: ${CHAT_MODEL:-sonnet}
+      CHAT_BACKEND: ${CHAT_BACKEND:-litellm}
+      CHAT_LITELLM_BASE_URL: http://ogw-litellm:4000
+      CHAT_LITELLM_API_KEY: ${LITELLM_MASTER_KEY:-}
+      CHAT_LITELLM_MODEL: ${CHAT_LITELLM_MODEL:-glm-5.3}
       # WS/REST origin 白名单用
       SITE_URL: ${SITE_URL:-http://localhost}
     depends_on:
       db:
         condition: service_healthy
-    networks: [internal]
+    networks:
+      - internal
+      - litellm-net
 
   nginx:
     mem_limit: 128m
@@ -160,6 +166,9 @@ services:
 
 networks:
   internal:
+  litellm-net:
+    name: litellm-net
+    external: true
     driver: bridge
 
 volumes:

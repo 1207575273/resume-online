@@ -509,7 +509,7 @@
     gap: 0.75rem;
     padding-inline: 1.25rem;
   }
-  .stat-marquee .marquee-group[aria-hidden="true"] {
+  .stat-marquee #projects .marquee-group[aria-hidden="true"] {
     display: none;
   }
 }
@@ -625,7 +625,7 @@
     flex-wrap: wrap;
     padding-inline: 1.25rem;
   }
-  .marquee-group[aria-hidden="true"] {
+  #projects .marquee-group[aria-hidden="true"] {
     display: none;
   }
 }
@@ -713,22 +713,23 @@
 /* 触屏设备(手机/平板):marquee 改手动横滑——自动滚在触屏上不可拖、跟不上手指;
    惯性滚动 + 卡片吸附,副本组隐藏减半宽度。桌面鼠标设备保持自动滚。 */
 @media (pointer: coarse) {
-  .project-marquee {
+  /* 仅项目卡区改手动横滑;数字词条墙(stat-marquee)保持自动滚 */
+  #projects .project-marquee {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
-  .project-marquee::-webkit-scrollbar {
+  #projects .project-marquee::-webkit-scrollbar {
     display: none;
   }
-  .marquee-track {
+  #projects .marquee-track {
     animation: none !important;
   }
-  .marquee-group[aria-hidden="true"] {
+  #projects .marquee-group[aria-hidden="true"] {
     display: none;
   }
-  .marquee-group > li {
+  #projects .marquee-group > li {
     scroll-snap-align: start;
   }
 }

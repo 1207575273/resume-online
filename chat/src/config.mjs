@@ -38,8 +38,14 @@ export function loadConfig(env = process.env) {
     // 简历上下文（A6 resume-context.mjs 消费）
     RESUME_API_BASE: toStr(env.RESUME_API_BASE, "http://server:3001/api/v1"),
 
+    // 对话后端:litellm(HTTP 流式,快)| claude(CLI 子进程,旧方案)
+    BACKEND: toStr(env.CHAT_BACKEND, "litellm"),
     // claude 桥（A2 pty-bridge.mjs 消费）
     CLAUDE_CMD: toStr(env.CHAT_CLAUDE_CMD, "claude"),
+    // litellm 桥(llm-bridge.mjs 消费;容器名直连需 compose 加入 litellm-net)
+    LITELLM_BASE_URL: toStr(env.CHAT_LITELLM_BASE_URL, "http://ogw-litellm:4000"),
+    LITELLM_API_KEY: toStr(env.CHAT_LITELLM_API_KEY, "sk-resume-chat"),
+    LITELLM_MODEL: toStr(env.CHAT_LITELLM_MODEL, "glm-5.3"),
     MODEL: toStr(env.CHAT_MODEL, "sonnet"),
     MAX_TURNS: toInt(env.CHAT_MAX_TURNS, 40),
 

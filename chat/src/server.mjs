@@ -20,10 +20,12 @@ import { createDb } from "./db.mjs";
 import { createGuards } from "./security.mjs";
 import { createHttpApi } from "./http-api.mjs";
 import { createGateway } from "./ws-gateway.mjs";
-import { createClaudeSession } from "./pty-bridge.mjs";
+import { createClaudeSession as claudeCliFactory } from "./pty-bridge.mjs";
+import { createClaudeSession as litellmFactory } from "./llm-bridge.mjs";
 
 // ---------- 配置与依赖组装 ----------
 const config = loadConfig();
+const createClaudeSession = config.BACKEND === "claude" ? claudeCliFactory : litellmFactory;
 
 // A3 契约：createDb(config) 取 config.DATABASE_URL
 const db = createDb(config);
