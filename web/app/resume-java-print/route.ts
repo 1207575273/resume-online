@@ -63,6 +63,7 @@ const JAVA_EXP_OVERRIDES: Array<{ match: RegExp; summary?: string; highlights?: 
       "单体物理机→Dubbo2→Dubbo3→K8s 不停机迁移:group/version 协议隔离让物理机与 K8s 共存同一 Nacos;独立 prod-k8s Profile 规避 Spring Cloud Nacos 配置加载时序问题;完整方案文档 + 48 小时并行观察 + 一键回滚",
       "五层全链路可观测体系(日均 100亿+ Token):LLM/工具/API/业务/Trace 分层采集,5 个 Kafka Topic + Flink 实时聚合,与 LangSmith 形成生产+调试双轨互补",
       "Agent 评测平台 Apex:召回(Recall@K/MRR)/ 排序(Precision@K/NDCG)/ 业务(首轮命中率)三层度量,Agent 每次迭代可回归",
+      "多模型分级选型:关键决策 Claude Opus(4 级 Provider 容错)/ 批量 Review 用 Gemini Flash / 辅助任务 Haiku,按复杂度匹配精度与成本",
     ],
   },
   {

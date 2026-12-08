@@ -32,3 +32,6 @@ e2e/test-results/
 
 # 本地 AI 工具配置（CCode 等）
 .ccode/
+
+# 草稿 PDF（主人过目用，不进版本库）
+draft-pdf/

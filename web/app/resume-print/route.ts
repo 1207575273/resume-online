@@ -6,17 +6,15 @@ import { fetchPublishedResume, formatPeriod } from "@/lib/api";
  * PDF 打印版简历:读 web/public/resume-template.html 实体模板(可直接浏览器打开预览版式),
  * 拉简历 API 实时填充 {{占位符}}。改样式 = 改模板文件,不碰本路由;
  * 下载链路 = 访客浏览器打印(?print=1 自动唤起),服务端零渲染依赖。
+ *
+ * 2026-12-09 主人定稿方向:页数上限放宽到 4 页(目标 3.5~4,信息密度优先),
+ * 恢复历轮「压页/去重」中被砍的真实素材,区块顺序与 Java 版统一:
+ * 基本情况 → 技能 → 职业履历 → 项目经历 → 教育/认证。
  */
 export const dynamic = "force-dynamic";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** 打印版 bullet 压缩:取第一个分号/句号前的主句(量化数字集中在前半句);主句过短则保留整条 */
-const brief = (h: string) => {
-  const head = h.split(/[;；。]/)[0].trim();
-  return head.length >= 16 ? head : h;
-};
 
 /** 打印版专属摘要(精炼版):能力面 + 三段战绩,一段读完 */
 const PRINT_SUMMARY =
@@ -65,6 +63,9 @@ export async function GET() {
    * 打印版重点项目精修文案(STAR 结构:背景/规模→动作→量化结果)。
    * 素材只来自三处:线上发布版 API 数据、res/杨胜_v4_*.html 实体素材、git 历史精简前文案——不引入新事实。
    * tech 行为 ATS 关键词覆盖(与线上项目 tech 字段同源),渲染为卡内标签行。
+   * 2026-12-09 恢复:OGW 拆回 3 条(e3e2207/105c8cf 精简与并句前的原文);
+   * sp-skills 与 skill-hub 拆回两张独立卡(e4a2fce 合并前各自全文);
+   * landray-claw(b626596/ae728cd 剔除)与本站(b626596 剔除)以 API 原文回卡。
    */
   const PRINT_OVERRIDES: Array<{
     match: RegExp;
@@ -111,20 +112,12 @@ export async function GET() {
       description:
         "自建 Cloud Agent 平台：IM（微信 iLink）+ Web 双通道同一数字员工，说出目的数字员工直达——Claude Code 长驻进程池驱动，FastAPI + React 四层架构。",
       highlights: [
-        "企业级 Runtime 能力（30 分钟+长任务 · 热审批 MCP · 中断恢复），Teamspace 思路的开源独立复刻",
+        // 恢复 e3e2207 精简 + 105c8cf 并句前的三条原文(三保险+消息回滚 / 企业内主导验证离职后从零构建)
+        "企业级 Agent Runtime 能力：30 分钟+长任务（心跳汇报）· 热审批 MCP（110s 无人应答自动拒绝）· 任务中断恢复（重启三保险 + 消息回滚）三项已上线",
         "技能包生态（技能/指令/专家/连接器四分结构 + 三态路由）+ LiteLLM 多上游模型网关 + token 用量热力图；/plan 方案审批流，过程思考/工具调用/编排进度全事件流上屏",
+        "Teamspace 思路的开源独立复刻——企业内主导验证，离职后从零构建完整开源版",
       ],
       tech: ["Claude Code", "FastAPI", "React", "LiteLLM", "SQLite"],
-    },
-    {
-      match: /Agent Skill 工程/,
-      description:
-        "蓝凌企业 SkillHub（100+ Skill）实践的开源化延伸：sp-skills 沉淀 skill 本体（8 个，数据查询/信息采集/内容生产/研发排查四大类），skill-hub 做团队级分发——门户选 skill → 一条命令装进 Claude Code / Codex / WorkBuddy，零安装零依赖。",
-      highlights: [
-        "企业内发现 Skill 流通问题 → 沉淀方法论 → 开源化验证：集（sp-skills）与分发（skill-hub）的双层闭环；Spring Boot 4.1 + PostgreSQL 17 + React 19（TS strict）monorepo，Docker Compose 一键交付",
-        "安全设计：数据 skill 两层只读拦截（应用层门禁 + 引擎强制）；凭证 example 模板 + 提交钩子拦截永不入库；PolyForm 双重授权",
-      ],
-      tech: ["Node.js", "Claude Code Skills", "Spring Boot", "PostgreSQL", "React 19"],
     },
     {
       // 讯飞渲染引擎:履历区已有「架构升级」主句,本卡补 v4 素材里的工程细节(双引擎/锁/监控),与履历互补不重复
@@ -141,35 +134,30 @@ export async function GET() {
   ];
 
   /**
-   * PDF 项目区白名单(HR/CTO 交叉审视后收敛为 5 张,Teamspace 提权首卡):
-   * sip-cc/本站/智学网平台卡/landray-claw 不进打印版——线上滚动卡保留全量。
-   * sp-skills × skill-hub 合并为一张「Agent Skill 工程」闭环卡。
+   * PDF 项目区白名单(4 页版恢复扩容,Teamspace 提权首卡):
+   * - landray-claw 回卡(ae728cd 剔除):智能体中台 0→1,API 原文两条;
+   * - sp-skills / skill-hub 拆回两张独立卡(e4a2fce 合并前的各自全文),API 原文;
+   * - 本站回卡(b626596 剔除):全栈闭环证据,API 原文。
+   * 无 override 的卡直接用 API 全量 highlights(不再 slice/brief 截断)。
    */
-  const skillMergeCard = {
-    name: "Agent Skill 工程 · sp-skills × skill-hub",
-    description: "",
-    highlights: [],
-    tech: ["Node.js", "Claude Code Skills", "Spring Boot", "PostgreSQL", "React 19"],
-    link: "https://github.com/nodetime/sp-skills",
-    kind: "personal" as const,
-  };
   const pick = (re: RegExp) => d.projects.find((x) => re.test(x.name));
   const pdfProjects = [
     pick(/teamspace/i),
+    pick(/landray-claw/),
     pick(/lessie/i),
     pick(/ccode/i),
     pick(/open-go-work/i),
-    skillMergeCard,
+    pick(/skill-hub/),
+    pick(/sp-skills/),
     pick(/渲染引擎/),
+    pick(/本站|codeyang-resume/),
   ].filter((x): x is NonNullable<typeof x> => Boolean(x));
 
   const projectCards = pdfProjects
     .map((pr) => {
       const override = PRINT_OVERRIDES.find((o) => o.match.test(pr.name));
       const description = override?.description ?? pr.description;
-      const highlights = override
-        ? override.highlights
-        : (pr.highlights ?? []).slice(0, 1).map(brief);
+      const highlights = override ? override.highlights : (pr.highlights ?? []);
       const tech = override?.tech ?? pr.tech ?? [];
       const kindTag =
         pr.kind === "company"
@@ -188,32 +176,20 @@ export async function GET() {
     .join("");
 
   /**
-   * 履历区与项目卡去重(版式约定:项目细节以卡为准,履历只留卡未覆盖的亮点):
-   * - 蓝凌:h1 Teamspace 已由卡全覆盖 → 只留方法论/SkillHub;
-   * - 指数引力:五层/Dubbo/多模型三条及 tech 行已并入 Lessie 卡 → 只留评测集来源一条;
-   * - 讯飞:渲染引擎卡只取工程细节,架构升级/数据平台/商业化/团队全保留。
+   * 职业履历(4 页版恢复全量):渲染 API summary 定位句(此前 AI 版不渲染)、
+   * highlights 完整呈现(去掉 brief() 截断与 EXP_DEDUP 卡片去重——卡片在项目区,
+   * 履历是公司视角的时间线叙事,两者并存不再互相裁剪)、tech 标签行恢复。
    */
-  const EXP_DEDUP: Array<{ match: RegExp; drop: number[]; dropTech?: boolean }> = [
-    { match: /蓝凌/, drop: [0], dropTech: true },
-    { match: /指数引力|Lessie/, drop: [0, 2, 3], dropTech: true },
-  ];
-
   const expBlocks = d.experiences
     .map((e) => {
-      const dedup = EXP_DEDUP.find((x) => x.match.test(e.company));
-      const kept = e.highlights
-        .slice(0, 4)
-        .filter((_, i) => !dedup?.drop.includes(i))
-        .map((h) => `<li>${esc(brief(h))}</li>`)
-        .join("");
-      const showTech = e.tech.length && !dedup?.dropTech;
       return `<div class="ex">
     <div class="ex-h"><span class="ex-co">${esc(e.company.split("（")[0])}${
         e.companyUrl ? ` <a href="${esc(e.companyUrl)}" style="font-size:11px;font-weight:400">官网 ↗</a>` : ""
       }</span><span class="ex-p">${esc(formatPeriod(e.start, e.end))}</span></div>
     <div class="ex-role">${esc(e.role)}${e.companyTag ? `<span class="chip">${esc(e.companyTag)}</span>` : ""}</div>
-    ${kept}
-    ${showTech ? `<div class="ex-tg">${e.tech.map((t) => `<span class="ex-tgi">${esc(t)}</span>`).join("")}</div>` : ""}
+    ${e.summary ? `<div class="ex-sum">${esc(e.summary)}</div>` : ""}
+    ${e.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
+    ${e.tech.length ? `<div class="ex-tg">${e.tech.map((t) => `<span class="ex-tgi">${esc(t)}</span>`).join("")}</div>` : ""}
   </div>`;
     })
     .join("");
@@ -241,8 +217,8 @@ export async function GET() {
     .replace("{{SUMMARY}}", PRINT_SUMMARY)
     .replace("{{TAGS}}", (p.tags ?? []).map((t) => `<span class="tag">${esc(t)}</span>`).join(""))
     .replace("{{SKILL_ROWS}}", skillRows)
-    .replace("{{PROJECT_CARDS}}", projectCards)
     .replace("{{EXP_BLOCKS}}", expBlocks)
+    .replace("{{PROJECT_CARDS}}", projectCards)
     .replace("{{EDU_SECTION}}", eduSection)
     .replace("{{TARGET_ROLE}}", esc(p.headline.split("·")[0]?.trim() ?? ""))
     .replace("{{CITIES}}", esc(cities))
