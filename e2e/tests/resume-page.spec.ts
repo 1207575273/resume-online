@@ -88,6 +88,97 @@ test.describe("在线简历首页", () => {
     await page.screenshot({ path: "screenshots/home-full.png", fullPage: true });
     await page.screenshot({ path: "screenshots/home-viewport.png", fullPage: false });
   });
+
+  test("手机视口：下载按钮组上移首屏、层级与顺序正确", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/");
+
+    const dl = page.getByRole("button", { name: "下载简历" });
+    const contact = page.getByRole("button", { name: "联系方式" });
+    const github = page.getByRole("link", { name: /github/i }).first();
+    const firstPoint = page.locator(".hero-point").first();
+
+    const dlBox = await dl.boundingBox();
+    const contactBox = await contact.boundingBox();
+    const githubBox = await github.boundingBox();
+    const pointBox = await firstPoint.boundingBox();
+
+    // 上移首屏:下载按钮在标签/定位行之后、简介要点之前(移动端顺序)
+    expect(dlBox).toBeTruthy();
+    expect(dlBox.y).toBeLessThan(pointBox.y);
+    // 下载按钮独占一行:联系方式+GitHub 在其下一行且同行
+    expect(contactBox.y).toBeGreaterThan(dlBox.y + dlBox.height - 1);
+    expect(Math.abs(contactBox.y - githubBox.y)).toBeLessThan(4);
+
+    // sticky 头部不截断:导航链接无横向裁切(自适应收窄/省略号兜底)
+    const clipped = await page.evaluate(() =>
+      Array.from(document.querySelectorAll(".site-nav .nav-link")).map(
+        (a) => a.scrollWidth - a.clientWidth,
+      ),
+    );
+    for (const d of clipped) expect(d).toBeLessThanOrEqual(1);
+  });
+
+  test("手机视口：统计芯片两列完整展示不裁切", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/");
+
+    const chips = page.locator(
+      '.stat-marquee ul:not([aria-hidden="true"]) > li > div[aria-label]',
+    );
+    await expect(chips).toHaveCount(12, { timeout: 5000 });
+    const boxes: Array<{ x: number; y: number; width: number; height: number }> = [];
+    for (let i = 0; i < 12; i++) boxes.push(await chips.nth(i).boundingBox());
+
+    // 每片都在视口内(完整两列,右缘不裁)
+    for (const b of boxes) {
+      expect(b.x).toBeGreaterThanOrEqual(-0.5);
+      expect(b.x + b.width).toBeLessThanOrEqual(375.5);
+    }
+    // 两列排布:前两片同行,第三片换行
+    expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(4);
+    expect(boxes[2].y).toBeGreaterThan(boxes[0].y + boxes[0].height - 1);
+  });
+
+  test("浏览统计在页脚展示且不与问 AI 悬浮按钮重叠", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/");
+
+    const badge = page.getByLabel(/今日访问 \d+ 次/);
+    await expect(badge).toBeVisible({ timeout: 8000 });
+    // 已退出左下悬浮,挂在页脚内
+    expect(await badge.evaluate((el) => Boolean(el.closest("footer")))).toBe(true);
+
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const b = await badge.boundingBox();
+    const ai = await page.getByRole("button", { name: /问 AI/ }).boundingBox();
+    expect(b).toBeTruthy();
+    expect(ai).toBeTruthy();
+    const overlap =
+      b.x < ai.x + ai.width &&
+      ai.x < b.x + b.width &&
+      b.y < ai.y + ai.height &&
+      ai.y < b.y + b.height;
+    expect(overlap).toBe(false);
+  });
+
+  test("桌面回归：按钮组行式布局与顺序不变", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const contactBox = await page.getByRole("button", { name: "联系方式" }).boundingBox();
+    const githubBox = await page.getByRole("link", { name: /github/i }).first().boundingBox();
+    const dlBox = await page.getByRole("button", { name: "下载简历" }).boundingBox();
+    const pointBox = await page.locator(".hero-point").first().boundingBox();
+
+    // 同一行,顺序:联系方式 → GitHub → 下载简历
+    expect(Math.abs(contactBox.y - dlBox.y)).toBeLessThan(4);
+    expect(contactBox.x).toBeLessThan(githubBox.x);
+    expect(githubBox.x).toBeLessThan(dlBox.x);
+    // 简介要点仍在按钮组上方(桌面顺序未回归)
+    expect(pointBox.y).toBeLessThan(contactBox.y);
+  });
 });
 
 test.describe("server API", () => {

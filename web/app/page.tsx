@@ -10,7 +10,6 @@ import { Hero } from "@/components/resume/hero";
 import { ProjectTiles } from "@/components/resume/project-tiles";
 import { SkillSpec } from "@/components/resume/skill-spec";
 import { StatBand } from "@/components/resume/stat-band";
-import { VisitBadge } from "@/components/resume/visit-badge";
 
 /**
  * 每请求渲染（SSR，SEO 友好）。注意：force-dynamic 下 fetch 的 revalidate=300
@@ -47,7 +46,6 @@ export default async function HomePage() {
       <main>
         <Hero profile={content.profile} />
         <ContactCard profile={content.profile} />
-        <VisitBadge />
         <StatBand />
         <CareerTimeline experiences={content.experiences} />
         {content.experiences.length > 0 && <ExperienceSpec experiences={content.experiences} />}

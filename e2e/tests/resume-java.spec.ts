@@ -76,7 +76,9 @@ test.describe("Java 方向 PDF 路由", () => {
 
   test("首页下载选单:桌面与手机视口点选项均触发原生下载", async ({ page }) => {
     // 走首页真实访客路径:点主按钮展开选单 → 点选项(原生 <a download> 直链)触发下载;
-    // 手机视口同时覆盖窄屏选单不溢出、点击交互可用(非 hover-only)
+    // 手机视口同时覆盖窄屏选单不溢出、点击交互可用(非 hover-only)。
+    // 4 次真实下载(双视口×双版本)+ 2 次整页加载,放宽用例超时(默认 30s 贴边会翻车)
+    test.setTimeout(90_000);
     for (const viewport of [
       { label: "桌面", size: { width: 1440, height: 900 } },
       { label: "手机", size: { width: 375, height: 667 } },

@@ -58,7 +58,7 @@ export function PrintButton() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-[15px] text-[var(--text-dim)] transition-colors duration-200 hover:border-[var(--text-dim)] hover:text-[var(--text)]"
+        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-solid)] px-6 py-2.5 text-[15px] font-semibold text-[#0e0e0e] shadow-[0_10px_30px_-12px_rgba(145,230,0,0.55)] transition-opacity duration-200 hover:opacity-85 sm:border sm:border-[var(--hairline)] sm:bg-transparent sm:px-5 sm:font-normal sm:text-[var(--text-dim)] sm:shadow-none sm:transition-colors sm:duration-200 sm:hover:border-[var(--text-dim)] sm:hover:text-[var(--text)] sm:hover:opacity-100"
       >
         <FileDown className="size-4" aria-hidden />
         下载简历

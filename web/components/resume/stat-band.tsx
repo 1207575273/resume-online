@@ -66,7 +66,7 @@ function StatChip({ stat, armed, index }: { stat: Stat; armed: boolean; index: n
   return (
     <div
       aria-label={`${full}，${stat.label}`}
-      className="flex w-[172px] shrink-0 flex-col gap-1 rounded-[14px] border border-[var(--hairline)] bg-[var(--surface)] px-4 py-3 sm:w-[192px]"
+      className="flex w-[calc(50%-0.375rem)] shrink-0 flex-col gap-1 rounded-[14px] border border-[var(--hairline)] bg-[var(--surface)] px-4 py-3 sm:w-[192px]"
     >
       <span className="stat-chip-num" aria-hidden="true">
         {stat.prefix && <span className="stat-unit">{stat.prefix}</span>}

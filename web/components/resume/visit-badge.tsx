@@ -11,9 +11,10 @@ interface VisitStats {
 }
 
 /**
- * 访问统计徽章(页面左下角):
+ * 访问统计徽章(页脚内联):
  * 挂载时上报本次访问(POST,IP 在服务端哈希,不可还原),再拉汇总展示
  * 「今日 N 次 · M 人 / 累计」。统计链路失败则整个徽章静默不渲染,不影响页面。
+ * 曾为左下角悬浮 pill,手机端会与「问 AI」悬浮按钮同排互挡——2026-12 移进页脚。
  */
 export function VisitBadge() {
   const [stats, setStats] = useState<VisitStats | null>(null);
@@ -46,11 +47,11 @@ export function VisitBadge() {
 
   return (
     <div
-      className="no-print fixed bottom-4 left-4 z-40 select-none"
+      className="no-print flex justify-center select-none sm:justify-start"
       aria-label={`今日访问 ${stats.todayPv} 次、${stats.todayUv} 人;累计 ${stats.totalPv} 次、${stats.totalUv} 人`}
       title={`今日 ${stats.todayPv} 次 · ${stats.todayUv} 人\n累计 ${stats.totalPv} 次 · ${stats.totalUv} 人`}
     >
-      <div className="flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[rgba(255,255,255,0.82)] px-3.5 py-1.5 text-[11.5px] text-[var(--text-dim)] shadow-[0_4px_18px_-8px_rgba(37,44,53,0.35)] backdrop-blur-sm dark:bg-[rgba(13,13,17,0.78)]">
+      <div className="flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-1.5 text-[11.5px] text-[var(--text-dim)]">
         <Eye className="size-3.5 text-[#91e600]" aria-hidden />
         <span className="tabular-nums">
           今日 <b className="font-semibold text-[var(--text)]">{stats.todayPv}</b> 次 ·{" "}
