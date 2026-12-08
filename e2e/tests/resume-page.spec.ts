@@ -30,18 +30,35 @@ test.describe("在线简历首页", () => {
     await expect(page.locator("[data-slot='card']").first()).toBeVisible();
   });
 
-  test("提供打印/下载 PDF 入口", async ({ page }) => {
-    // 原生直链下载(iOS 兼容:不用 fetch→blob,服务端 attachment 头直接触发下载)
-    const download = page.getByRole("link", { name: "下载 PDF" });
-    await expect(download).toBeVisible();
-    await expect(download).toHaveAttribute("href", "/resume.pdf");
-    await expect(download).toHaveAttribute("download", "杨胜-AI全栈工程师-简历.pdf");
+  test("提供打印/下载 PDF 入口（单按钮 + 版本选单）", async ({ page }) => {
+    // 单按钮展开选单;选单项仍是原生 <a href download> 直链(iOS 兼容,JS 只管开合)
+    const trigger = page.getByRole("button", { name: "下载简历" });
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-haspopup", "menu");
 
-    // 第二简历(Java 方向)直链并排:同款原生 <a download>,无 JS 菜单
-    const javaDownload = page.getByRole("link", { name: "下载 Java 版简历" });
-    await expect(javaDownload).toBeVisible();
-    await expect(javaDownload).toHaveAttribute("href", "/resume-java.pdf");
-    await expect(javaDownload).toHaveAttribute("download", "杨胜-Java方向-简历.pdf");
+    await trigger.click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    for (const [label, href, file] of [
+      ["AI 全栈版", "/resume.pdf", "杨胜-AI全栈工程师-简历.pdf"],
+      ["Java 方向版", "/resume-java.pdf", "杨胜-Java方向-简历.pdf"],
+    ]) {
+      const item = page.getByRole("menuitem", { name: new RegExp(label) });
+      await expect(item).toHaveAttribute("href", href);
+      await expect(item).toHaveAttribute("download", file);
+    }
+
+    // 可达性:ESC 收起并把焦点还给主按钮;点选单外收起
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await page.mouse.click(4, 4);
+    await expect(menu).toBeHidden();
   });
 
   test("SEO 基础标签与结构化数据", async ({ page }) => {

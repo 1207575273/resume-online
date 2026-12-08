@@ -1,29 +1,92 @@
-import { FileDown } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, FileDown } from "lucide-react";
 
 /**
- * 下载 PDF 简历:原生直链导航(/resume.pdf → pdf 容器渲染 /resume-print 打印模板)。
- * 服务端 Content-Disposition: attachment(+RFC 5987 文件名)→ 各端浏览器原生下载,
- * iOS Safari 走系统下载管理器直接存「文件」。
- * 不用 fetch→blob→a[download]:iOS 会把 blob: 链接当当前页导航而非下载,且同步
- * revokeObjectURL 会掐断加载——线上踩坑:手机点击后跳到 blob UUID 死链(404 页)。
- *
- * 双简历直链并排:AI 全栈版(/resume.pdf,原按钮不动)+ Java 方向版(/resume-java.pdf,
- * pdf 容器同服务双路由渲染 /resume-java-print 模板);不引入 JS 菜单/浮层,窄屏 flex-wrap 换行堆叠。
+ * 下载简历：单按钮 + 点击展开选版本选单（AI 全栈版 / Java 方向版）。
+ * 选单项是原生 <a href download> 直链——iOS Safari 走系统下载管理器直接存「文件」，
+ * 不用 fetch→blob→a[download]（线上踩坑 ae02671：手机点后跳 blob UUID 死链）。
+ * JS 只负责选单开合，绝不参与下载本身。
+ * 桌面与触屏同为点击展开（不做 hover-only，触屏没 hover）；ESC / 点选单外 /
+ * 焦点移出选单收起，ESC 收起时把焦点还给主按钮；窄屏选单宽度受 vw 约束不溢出。
  */
-const LINK_CLASS =
-  "no-print inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-[15px] text-[var(--text-dim)] transition-colors duration-200 hover:border-[var(--text-dim)] hover:text-[var(--text)]";
+const VARIANTS = [
+  { label: "AI 全栈版", file: "杨胜-AI全栈工程师-简历.pdf", href: "/resume.pdf" },
+  { label: "Java 方向版", file: "杨胜-Java方向-简历.pdf", href: "/resume-java.pdf" },
+];
 
 export function PrintButton() {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      // 点选单外收起（含触屏）
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <span className="flex flex-wrap items-center justify-center gap-3">
-      <a href="/resume.pdf" download="杨胜-AI全栈工程师-简历.pdf" className={LINK_CLASS}>
+    <div
+      ref={rootRef}
+      className="no-print relative"
+      onBlur={(e) => {
+        // 焦点整个移出组件（含选单项间的移动不算）才收起
+        if (!rootRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-[15px] text-[var(--text-dim)] transition-colors duration-200 hover:border-[var(--text-dim)] hover:text-[var(--text)]"
+      >
         <FileDown className="size-4" aria-hidden />
-        下载 PDF 简历
-      </a>
-      <a href="/resume-java.pdf" download="杨胜-Java方向-简历.pdf" className={LINK_CLASS}>
-        <FileDown className="size-4" aria-hidden />
-        下载 Java 版简历
-      </a>
-    </span>
+        下载简历
+        <ChevronDown
+          className={`size-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="选择简历版本"
+          className="absolute left-1/2 top-full z-[80] mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-[rgba(145,230,0,0.35)] bg-white p-1.5 shadow-[0_18px_50px_-18px_rgba(37,44,53,0.4)]"
+        >
+          {VARIANTS.map((v) => (
+            <a
+              key={v.href}
+              role="menuitem"
+              href={v.href}
+              download={v.file}
+              onClick={() => setOpen(false)}
+              className="flex flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-colors duration-150 hover:bg-[rgba(244,251,232,0.85)]"
+            >
+              <span className="text-[13.5px] font-semibold text-[var(--text)]">{v.label}</span>
+              <span className="block max-w-full truncate text-[11px] text-[var(--text-dim)]">{v.file}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
