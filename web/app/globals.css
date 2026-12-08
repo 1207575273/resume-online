@@ -491,28 +491,8 @@
   animation-duration: 61s;
 }
 
-/* 手机端(窄屏):统计芯片墙退化为静态两列网格——marquee 在窄屏天然切边,
-   主人要求 40%+、2500+ 等卡片完整两列展示不被裁;副本组隐藏,打印网格逻辑本就在 */
-@media (max-width: 639px) {
-  .stat-marquee .project-marquee {
-    overflow: hidden;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .stat-marquee .marquee-track {
-    animation: none;
-    width: 100%;
-  }
-  .stat-marquee .marquee-group {
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 0.75rem;
-    padding-inline: 1.25rem;
-  }
-  .stat-marquee #projects .marquee-group[aria-hidden="true"] {
-    display: none;
-  }
-}
+/* 手机端数字墙:保持与桌面一致的 marquee 自动滚(2026-12-09 主人确认恢复;
+   曾按早期要求做过静态两列网格,后要求「跟电脑端一样滚动」) */
 .stat-chip-num {
   font-size: 1.3rem;
   font-weight: 700;
