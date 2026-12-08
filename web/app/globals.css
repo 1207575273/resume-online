@@ -709,3 +709,26 @@
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* 触屏设备(手机/平板):marquee 改手动横滑——自动滚在触屏上不可拖、跟不上手指;
+   惯性滚动 + 卡片吸附,副本组隐藏减半宽度。桌面鼠标设备保持自动滚。 */
+@media (pointer: coarse) {
+  .project-marquee {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .project-marquee::-webkit-scrollbar {
+    display: none;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+  .marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+  .marquee-group > li {
+    scroll-snap-align: start;
+  }
+}

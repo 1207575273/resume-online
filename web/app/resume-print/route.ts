@@ -26,7 +26,36 @@ const PRINT_SUMMARY =
 const sec = (title: string, no: string) =>
   `<div class="sc-t"><span class="sc-no">${no}</span>${title}<span class="sc-line"></span></div>`;
 
-export async function GET() {
+/** 方向版:ai(默认,AI 应用)/ java(Java 全栈) */
+type Track = "ai" | "java";
+
+const PRINT_SUMMARIES: Record<Track, string> = {
+  ai: "", // 占位,下方 fallback 到原 PRINT_SUMMARY
+  java:
+    "Java 全栈工程师,5 年后端深耕 + 全栈闭环能力,大企业 × AI 初创双重经验。" +
+    "后端:Spring 生态全线,自研框架推广为公司标准组件;TB 级数据架构(分库分表 2s→500ms);主导单体→Dubbo3→K8s 不停机架构演进。" +
+    "全栈:TypeScript/React/Node 独立完成产品设计→前后端→部署闭环(本简历站即个人全栈作品)。" +
+    "AI 工程加持:Agent Harness 二开(自研 CCode)/ 多 Agent 落地 / MCP·RAG,推动团队 AI Coding 人效 +40%。",
+};
+
+/** 技能板块整合(按方向):板块名 → 技能名列表(从 API 技能池按名匹配,带 proof) */
+const TRACK_SKILLS: Record<Track, Array<{ board: string; names: string[]; note?: string }>> = {
+  ai: [
+    { board: "AI 工程", names: ["Agent Harness 二开", "多 Agent 落地", "记忆系统", "上下文工程", "LangChain/LangGraph", "MCP 协议", "RAG", "Skill-Hub 落地", "DeepAgent 落地", "Agent 评测体系"], note: "自费 Claude Code ¥30,000+ · AI 结对是日常" },
+    { board: "工程基建 · CICD", names: ["微服务架构", "不停机迁移", "K8s", "分布式系统", "Kafka+Flink 可观测", "Docker/CI-CD", "Nginx", "Linux Shell"] },
+    { board: "后端与前端", names: ["Java", "Spring Boot/Cloud", "JUC 并发", "自研框架", "MySQL 分片", "Redis 集群", "TypeScript/Node", "React/Vue", "Python", "Rust"] },
+  ],
+  java: [
+    { board: "后端", names: ["Java", "Spring Boot/Cloud", "JUC 并发", "MyBatis-Plus", "自研框架", "设计模式"] },
+    { board: "数据与中间件", names: ["MySQL 分片", "MongoDB 分片", "Redis 集群", "ElasticSearch", "Sharding-JDBC 分库分表", "Kafka+Flink 可观测"] },
+    { board: "前端与全栈", names: ["TypeScript/Node", "React/Vue", "Tailwind CSS", "Python", "Rust"] },
+    { board: "CICD 与基建", names: ["微服务架构", "不停机迁移", "K8s", "Docker/CI-CD", "Nginx", "Linux Shell"] },
+    { board: "AI 工程（加分）", names: ["Agent Harness 二开", "多 Agent 落地", "MCP 协议", "RAG", "Skill-Hub 落地"], note: "自研开源 CCode · 企业 AI Coding 落地" },
+  ],
+};
+
+export async function GET(request: Request) {
+  const track: Track = new URL(request.url).searchParams.get("track") === "java" ? "java" : "ai";
   const [{ content: d }, template] = await Promise.all([
     fetchPublishedResume(),
     readFile(path.join(process.cwd(), "public", "resume-template.html"), "utf8"),
@@ -41,7 +70,20 @@ export async function GET() {
     ...p.links.map((l) => `<div>${l.url ? `<a href="${esc(l.url)}">${esc(l.label)}</a>` : esc(l.label)}</div>`),
   ].join("");
 
-  const skillRows = d.skillGroups
+  // 技能按方向整合板块:从技能池按名匹配(找不到的静默跳过)
+  const pool = new Map<string, { proof?: string }>();
+  for (const g of d.skillGroups) for (const sk of g.skills) if (!pool.has(sk.name)) pool.set(sk.name, sk);
+  const boardRows = TRACK_SKILLS[track]
+    .map(({ board, names, note }) => {
+      const items = names.filter((n) => pool.has(n));
+      if (items.length === 0) return "";
+      const cells = items
+        .map((n) => `<div><b>${esc(n)}</b>${pool.get(n)?.proof ? `<span class="sk-proof"> —— ${esc(pool.get(n)!.proof!)}</span>` : ""}</div>`)
+        .join("");
+      return `<tr><th>${esc(board)}</th><td>${cells}${note ? `<div class="sk-note">${esc(note)}</div>` : ""}</td></tr>`;
+    })
+    .join("");
+  const skillRows = boardRows || d.skillGroups
     .map((g) => {
       const core = g.skills.filter((s) => s.proof);
       const rest = g.skills.filter((s) => !s.proof);
@@ -141,7 +183,15 @@ export async function GET() {
    * 无 override 的卡直接用 API 全量 highlights(不再 slice/brief 截断)。
    */
   const pick = (re: RegExp) => d.projects.find((x) => re.test(x.name));
-  const pdfProjects = [
+  const javaOrder = [
+    pick(/渲染引擎/),
+    pick(/运营管理平台/),
+    pick(/teamspace/i),
+    pick(/lessie/i),
+    pick(/本站|codeyang-resume/),
+    pick(/ccode/i),
+  ].filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const pdfProjects = track === "java" ? javaOrder : [
     pick(/teamspace/i),
     pick(/landray-claw/),
     pick(/lessie/i),
@@ -214,7 +264,7 @@ export async function GET() {
     .replace("{{NAME}}", esc(p.name))
     .replace("{{HEADLINE}}", esc(p.headline))
     .replace("{{CONTACT_LINES}}", contact)
-    .replace("{{SUMMARY}}", PRINT_SUMMARY)
+    .replace("{{SUMMARY}}", track === "ai" ? PRINT_SUMMARY : PRINT_SUMMARIES.java)
     .replace("{{TAGS}}", (p.tags ?? []).map((t) => `<span class="tag">${esc(t)}</span>`).join(""))
     .replace("{{SKILL_ROWS}}", skillRows)
     .replace("{{EXP_BLOCKS}}", expBlocks)
