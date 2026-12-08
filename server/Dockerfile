@@ -15,6 +15,8 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 
 # ---------- 构建层：生成 Prisma client 并构建 standalone 产物 ----------
 FROM deps AS build
+# 服务器仅 7G 内存且与线上栈并排构建：限制构建堆内存（同 web/Dockerfile）
+ENV NODE_OPTIONS=--max-old-space-size=768
 COPY server/ server/
 RUN pnpm --filter @resume/server exec prisma generate \
  && pnpm --filter @resume/server run build

@@ -21,23 +21,13 @@ test.describe("在线简历首页", () => {
     // h1 后紧跟的副标题（headline）
     await expect(page.locator("main h1 + p")).toContainText("AI 应用架构师");
 
-    for (const section of ["技能", "经历", "项目", "教育"]) {
-      await expect(page.getByRole("heading", { name: new RegExp(section) })).toBeVisible();
+    // 整串锚定匹配:「经历」与「项目经历」是两个并列区块标题,子串正则会同时命中两个
+    for (const section of ["技能", "经历", "项目经历", "教育"]) {
+      await expect(page.getByRole("heading", { name: new RegExp(`^${section}$`) })).toBeVisible();
     }
     // 经历时间线与项目卡片至少各一条
     await expect(page.locator("article").first()).toBeVisible();
     await expect(page.locator("[data-slot='card']").first()).toBeVisible();
-  });
-
-  test("主题可以在暗色与亮色间切换", async ({ page }) => {
-    const html = page.locator("html");
-    await expect(html).toHaveClass(/dark/);
-
-    await page.getByRole("button", { name: "切换主题" }).click();
-    await expect(html).not.toHaveClass(/dark/);
-
-    await page.getByRole("button", { name: "切换主题" }).click();
-    await expect(html).toHaveClass(/dark/);
   });
 
   test("提供打印/下载 PDF 入口", async ({ page }) => {
@@ -46,6 +36,12 @@ test.describe("在线简历首页", () => {
     await expect(download).toBeVisible();
     await expect(download).toHaveAttribute("href", "/resume.pdf");
     await expect(download).toHaveAttribute("download", "杨胜-AI全栈工程师-简历.pdf");
+
+    // 第二简历(Java 方向)直链并排:同款原生 <a download>,无 JS 菜单
+    const javaDownload = page.getByRole("link", { name: "下载 Java 版简历" });
+    await expect(javaDownload).toBeVisible();
+    await expect(javaDownload).toHaveAttribute("href", "/resume-java.pdf");
+    await expect(javaDownload).toHaveAttribute("download", "杨胜-Java方向-简历.pdf");
   });
 
   test("SEO 基础标签与结构化数据", async ({ page }) => {
@@ -57,15 +53,10 @@ test.describe("在线简历首页", () => {
     expect(jsonLd).toContain("Person");
   });
 
-  test("截图存档：暗色全页", async ({ page }) => {
-    await page.screenshot({ path: "screenshots/home-dark-full.png", fullPage: true });
-    await page.screenshot({ path: "screenshots/home-dark-viewport.png", fullPage: false });
-  });
-
-  test("截图存档：亮色全页", async ({ page }) => {
-    await page.getByRole("button", { name: "切换主题" }).click();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: "screenshots/home-light-full.png", fullPage: true });
+  // 79fa7c0 全站视觉换血后为暖白+柠檬绿单主题(明暗切换已拆掉),截图存档不再分主题
+  test("截图存档：全页与视口", async ({ page }) => {
+    await page.screenshot({ path: "screenshots/home-full.png", fullPage: true });
+    await page.screenshot({ path: "screenshots/home-viewport.png", fullPage: false });
   });
 });
 

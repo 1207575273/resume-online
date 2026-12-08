@@ -24,7 +24,7 @@ export function ProjectTiles({ projects }: { projects: ProjectItem[] }) {
           id="projects-heading"
           className="mb-10 text-4xl font-semibold tracking-tight md:mb-14 md:text-[2.6rem]"
         >
-          项目
+          项目经历
         </h2>
       </div>
       <div className="project-marquee">
