@@ -211,11 +211,18 @@ test.describe("AI 版打印页(/resume-print)", () => {
   test("区块顺序统一且恢复内容在场:技能→职业履历→项目经历→教育", async ({ page }) => {
     await page.goto("/resume-print");
 
-    // 统一区块顺序:基本情况(头部) → 技能 → 职业履历 → 项目经历 → 教育/认证收尾
+    // 统一区块顺序:基本情况(头部) → 技能 → 职业履历 → 项目经历 → 教育/认证收尾。
+    // 编号与标题一一对应地断言(01 技能/02 履历/03 项目/04 教育),
+    // 防「只换编号不换区块」或「顺序对但编号错位」两类回归。
     const titles = (await page.locator(".sc-t").allTextContents()).map((t) =>
-      t.replace(/\d+/g, "").trim(),
+      t.replace(/\s+/g, ""),
     );
-    expect(titles).toEqual(["专业技能", "职业履历", "项目经历", "教育背景"]);
+    expect(titles).toEqual([
+      "01专业技能",
+      "02职业履历",
+      "03项目经历",
+      "04教育背景",
+    ]);
 
     // 恢复检查:履历区带回 summary 定位行,Lessie 四条亮点未被去重删条
     await expect(page.locator(".ex-sum").first()).toBeVisible();
