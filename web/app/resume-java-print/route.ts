@@ -53,6 +53,9 @@ const JAVA_EXP_OVERRIDES: Array<{ match: RegExp; summary?: string; highlights?: 
     highlights: [
       "Teamspace 公司级变革项目(企业版云端 Agent 工作台):1 FDE + 1 设计 + 1 项目经理三人小组端到端交付 ~50 万级项目并规模化复制,140+ 人日常使用,落地 7 个交付案例",
       "沉淀 AI 友好型工程方法论与企业 SkillHub(100+ Skill),开放 20+ 技能供非研发使用,推动研发组织拥抱 AI,研发人效 +40%",
+      "基座 AI 化:参与蓝凌 15 年+ Java 自研基座的技术梳理,把存量企业架构转化为 AI 可理解的知识与 Skill,编写 Skill 加速一线研发",
+      "landray-claw 超级个人助理:基于 LangChain4j + 蓝凌 Java PaaS 基座构建 AI 时代低代码平台,配置化产出企业级可配置、可运行、可解释的智能体应用",
+      "◆ 关键数字:140+ 人日常使用 · 40%+ 研发人效提升 · 3-4 个 50 万级项目闭环 · 100+ Skill 沉淀 · 20+ 技能开放非研发",
     ],
   },
   {
@@ -87,12 +90,36 @@ const JAVA_PROJECT_CARDS: Array<{
   tech: string[];
 }> = [
   {
+    // 讯飞双雄之一:渲染引擎(履历区写架构升级主线,本卡补工程细节,与 AI 版同源互补)
+    match: /渲染引擎/,
+    description:
+      "智学网个性化学习报告生成核心引擎,整个产品线的基础设施——统筹解决高并发渲染、复杂模板、数据一致性、系统可观测四个核心问题;年产 8000万+ 文档、支撑 2500+ 学校、TB 级数据。",
+    highlights: [
+      "高并发渲染:wkhtmltopdf + Chrome Headless 双引擎架构(MathJax 公式/动态图表/高 DPI 文档生成),渲染质量提升 50%;ZX-Task 消息框架削峰填谷实现峰值 2000TPS,系统稳定性提升 80%(后推广为公司标准组件)",
+      "数据一致性:分布式锁方案解决渲染并发冲突(锁粒度设计 + 死锁预防),一致性 99.99%;复杂模板引擎支持动态注入/条件渲染/数据驱动样式,大幅降低新报告开发成本",
+      "可观测:SkyWalking 全链路监控 + 数据埋点 + 预警机制,问题平均响应时间从小时级缩短到分钟级(缩短 70%)",
+    ],
+    tech: ["SpringBoot", "Nacos", "MongoDB", "Redis", "SkyWalking"],
+  },
+  {
+    // 讯飞双雄之二:数据处理与运营管理平台(Java 后端/数据架构主线王牌)
+    match: /运营管理平台/,
+    description:
+      "TB 级数据处理与运营管理平台:30+ 业务模块、100+ Dubbo 服务支撑智学网全域运营——从数据采集、清洗、分片到运营报表的全链路基础设施,运营效率提升 200%。",
+    highlights: [
+      "自研 PipeLineValve 责任链框架:处理逻辑模块化可插拔,新业务接入从周级降到天级;Sharding-JDBC 水平分片让亿级数据查询 2s+ → 500ms",
+      "集成企业微信、银联等 15+ 外部系统,统一网关 + 熔断降级 + 幂等重试保障稳定;Dubbo 3 + K8s 弹性伸缩扛住开学季峰值流量",
+    ],
+    tech: ["Dubbo 3", "Sharding-JDBC", "MySQL", "Redis", "K8s"],
+  },
+  {
     match: /skill-hub/,
     description:
       "蓝凌企业 SkillHub(100+)实践的开源化延伸:团队级 Agent Skill 分发平台——门户选 skill → 一条命令装进 Claude Code / Codex,零安装零依赖。Spring Boot 4.1 + PostgreSQL 17 + React 19(TS strict)monorepo 全栈,Docker Compose 一键交付。",
     highlights: [
       "集(sp-skills,8 个 skill 四大类)与分发(skill-hub)双层架构;Anthropic Agent Skills 规范包格式,新增客户端只加一行适配",
       "安全设计:数据 skill 两层只读拦截(应用层门禁+引擎强制);凭证 example 模板 + 提交钩子拦截永不入库",
+      "门户网站选 skill → 服务端渲染安装脚本 → 一条命令装进 Claude Code / Codex / WorkBuddy,零安装零依赖",
     ],
     tech: ["Spring Boot", "PostgreSQL", "React 19", "TypeScript", "Docker"],
   },
@@ -100,21 +127,32 @@ const JAVA_PROJECT_CARDS: Array<{
     match: /^CCode/,
     description:
       "纯手撸构建的 Code Agent CLI(npm: ccode-cli):6+ 模型厂商适配,SubAgent 子代理 + RAG 向量记忆 + Web Dashboard 会话回放;453 自动化测试、持续迭代 8 个版本,多家企业一线工程师生产使用(互联网大厂 + A 股上市公司)。",
-    highlights: ["自举验证:SubAgent、Dashboard、记忆系统等核心模块均由 CCode 驱动自身开发完成"],
+    highlights: [
+      "多家企业一线工程师生产使用(互联网大厂 + A 股上市公司):一人 + CCode 交付前端/后端/全链路多模块需求",
+      "SubAgent 子代理系统支持模型分级(主力 glm-5 + 子代理 glm-4.7 降本),OpenAI / Anthropic 双协议零改动接入;RAG 向量记忆系统(embedding 检索)沉淀长期上下文,Web Dashboard 支持会话回放与任务审计",
+      "自举验证:SubAgent、Dashboard、记忆系统等核心模块均由 CCode 驱动自身开发完成",
+    ],
     tech: ["TypeScript", "Node.js", "MCP", "RAG", "Ink 5"],
   },
   {
     match: /sip-cc/,
     description:
       "发现 Snipaste 无 GIF 录制的市场空白,用 Rust 造了一个:Win/Mac/Linux 三端,MIT 开源,CI/CD 自动构建发布三端安装包(Tauri v2)。",
-    highlights: ["xcap 屏幕捕获 + gif crate 流式编码 + rdev 全局快捷键 + arboard 剪贴板 + 系统托盘集成"],
+    highlights: [
+      "xcap 屏幕捕获 + gif crate 流式编码 + rdev 全局快捷键 + arboard 剪贴板 + 系统托盘集成",
+      "CI/CD 自动构建发布 Win/Mac/Linux 三端安装包(Tauri v2),MIT 开源",
+    ],
     tech: ["Rust", "Tauri v2", "TypeScript"],
   },
   {
     match: /本站|codeyang-resume/,
     description:
       "2026.09 独立设计开发并部署上线的全栈项目:Next.js 16 全栈 monorepo(前后端分离 + 轻量 DDD 四层),简历版本化内容管理(不可变快照 + 发布指针 + 自动归档),六服务 Docker Compose 容器化,Playwright e2e 公网验收。",
-    highlights: ["pino 结构化日志(JSONL + 按天轮转);Nginx 反向代理 + Cloudflare DNS;SEO 全套(meta/结构化数据/主动推送)"],
+    highlights: [
+      "简历版本管理系统:内容不可变快照 + 发布指针 + 自动归档;后端轻量 DDD 四层分层,Prisma 7 / PostgreSQL 18",
+      "pino 结构化日志(JSONL + 按天轮转);六服务 Docker Compose 容器化;Playwright e2e 公网验收 8/8 通过",
+      "Nginx 反向代理 + Cloudflare DNS;SEO 全套(meta/结构化数据/主动推送),百度/Google 双收录",
+    ],
     tech: ["Next.js 16", "TypeScript", "Prisma 7", "PostgreSQL 18", "Docker Compose", "Playwright"],
   },
 ];
@@ -137,9 +175,25 @@ const AI_BONUS_ROWS = [
     name: "上下文工程",
     proof: "上下文压缩与分层管理——长会话不丢关键信息",
   },
+  {
+    name: "Agent 框架双栈",
+    proof: "Java 侧 LangChain4j(蓝凌低代码平台)+ Python 侧 LangGraph(Lessie 全链路核心开发),按生态选型不站队",
+  },
+  {
+    name: "DeepAgent 落地",
+    proof: "通用推理 Agent 框架研究与企业场景落地实践",
+  },
 ];
 const AI_BONUS_FOOT =
   "企业战绩:蓝凌 Teamspace 140+ 人使用 · 企业 SkillHub 100+ Skill · Lessie 日均 100亿+ Token Agent 系统基建;Claude Code 深度用户(自费 ¥30,000+)";
+
+/** 工程风格:履历既有事实的提炼收束(不停机/数据驱动/最小改动/团队协作),不引入新事实 */
+const ENGINEERING_STYLE_ROWS = [
+  "不停机演进:物理机→Dubbo2→Dubbo3→K8s 每一步 48 小时并行观察 + 一键回滚,在 15 年存量系统上只做增量升级",
+  "数据驱动:一切优化有度量——峰值 2000TPS、查询 2s+ → 500ms、一致性 99.99%、可用性 99.9%、交付率 98%",
+  "最小改动:优先在存量架构内自研增强(PipeLineValve / ZX-Task 均如此),能复用就不引入新依赖",
+  "团队协作:PMP 项目管理方法论落地,7 人技术组管理 + 30+ 项目协调;Code Review + 带教 3 名初级工程师",
+];
 
 /** 认证行(素材既有:PMP / 高中教师资格证 / 计算机三级数据库) */
 const CERT_LINE = "PMP 项目管理专业认证 · 高中教师资格证(为理解教育业务场景考取) · 计算机三级数据库";
@@ -253,9 +307,19 @@ export async function GET() {
     <div class="bn-foot">${esc(AI_BONUS_FOOT)}</div>
   </div>`;
 
-  // ---- 教育与认证 ----
+  // ---- 工程风格(05) ----
+  const styleSection = `<div class="sc">
+  ${sec("工程风格", "05")}
+  <div class="bn">
+    ${ENGINEERING_STYLE_ROWS.map(
+      (r, i) => `<div class="bn-row"><span class="bn-no">0${i + 1}</span><span>${esc(r)}</span></div>`,
+    ).join("\n    ")}
+  </div>
+</div>`;
+
+  // ---- 教育与认证(06) ----
   const eduSection = `<div class="sc">
-  ${sec("教育与认证", "05")}
+  ${sec("教育与认证", "06")}
   ${d.education
     .map(
       (edu) =>
@@ -275,6 +339,7 @@ export async function GET() {
     .replace("{{EXP_BLOCKS}}", expBlocks)
     .replace("{{PROJECT_CARDS}}", projectCards)
     .replace("{{AI_BONUS}}", aiBonus)
+    .replace("{{STYLE_SECTION}}", styleSection)
     .replace("{{EDU_SECTION}}", eduSection)
     .replace("{{TARGET_ROLE}}", esc("Java 架构师 / 后端技术 Leader"))
     .replace("{{CITIES}}", esc(cities))
