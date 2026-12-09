@@ -276,6 +276,7 @@ export async function GET(request: Request) {
     : "";
 
   const html = template
+    .replace("<body>", `<body class="track-${track}">`)
     .replace("{{NAME}}", esc(p.name))
     .replace("{{HEADLINE}}", esc(p.headline))
     .replace("{{CONTACT_LINES}}", contact)

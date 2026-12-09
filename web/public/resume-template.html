@@ -14,6 +14,9 @@
   @page { size: A4; margin: 9.5mm 14mm; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { line-height: 1.58; color: #1a1a16; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+  /* 衬线标题:姓名/节标题/公司名/项目名走宋体(纸质排版的正式感);正文保持黑体 */
+  .hd-name, .sc-t, .ex-co, .os-n, .hd-sub { font-family: "Noto Serif CJK SC", "STSong", "SimSun", serif; }
+  .hd-name { letter-spacing: 6px; }
   .page { max-width: 210mm; margin: 0 auto; padding: 10mm 14mm; }
   a { text-decoration: none; color: #5a7a00; }
 
@@ -91,6 +94,24 @@
   .ex, .sc { break-inside: auto; page-break-inside: auto; }
   .sc-t, .ex-co, .ex-role { break-after: avoid; page-break-after: avoid; }
   li { orphans: 3; widows: 3; line-height: 1.58; }
+  /* ===== Java 方向版专属:3 页内容量,间距再放一档(可到 4 页),整页更透气 ===== */
+  .track-java { line-height: 1.66; }
+  .track-java .sc { margin-bottom: 13px; }
+  .track-java .sc-t { margin-bottom: 11px; }
+  .track-java .sk-table th, .track-java .sk-table td { padding: 6.5px 8px; }
+  .track-java .sk-table td { line-height: 1.66; }
+  .track-java .os { padding: 10px 14px; margin-bottom: 7.5px; }
+  .track-java .os-d { line-height: 1.62; margin-top: 4px; }
+  .track-java .ex { margin-bottom: 12px; }
+  .track-java .ex-role { margin: 4px 0 6px; }
+  .track-java .ex-sum { line-height: 1.64; margin-bottom: 6px; }
+  .track-java .ex-ul li { margin-bottom: 4px; line-height: 1.64; }
+  .track-java .ex-tg { margin: 5px 0 4px; }
+  .track-java .cp-row { padding: 5.5px 0; }
+  .track-java .edu-row { padding: 4px 0; font-size: 12px; }
+  .track-java .cert-row { padding: 3px 0 0; }
+  .track-java .hd-desc { line-height: 1.68; }
+
   @media print { .page { padding: 0; } }
   @media screen { body { background: #e8e8ee; } .page { background: #fff; box-shadow: 0 2px 24px rgba(0,0,0,.12); margin: 16px auto; } }
 </style>
