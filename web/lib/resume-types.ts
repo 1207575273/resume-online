@@ -33,7 +33,7 @@ export interface SkillItem {
 
 export interface SkillGroup {
   name: string;
-  /** 组级注释一行（如「自费 Claude Code 投入 ¥30,000+」） */
+  /** 组级注释一行（如「自费 Claude Code 投入 ¥10,000+」） */
   note?: string;
   skills: SkillItem[];
 }

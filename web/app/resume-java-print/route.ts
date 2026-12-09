@@ -195,7 +195,7 @@ const AI_BONUS_ROWS = [
   },
 ];
 const AI_BONUS_FOOT =
-  "企业战绩:蓝凌 Teamspace 140+ 人使用 · 企业 SkillHub 100+ Skill · Lessie 日均 100亿+ Token Agent 系统基建;Claude Code 深度用户(自费 ¥30,000+)";
+  "企业战绩:蓝凌 Teamspace 140+ 人使用 · 企业 SkillHub 100+ Skill · Lessie 日均 100亿+ Token Agent 系统基建;Claude Code 深度用户(自费 ¥10,000+)";
 
 /** 工程风格:履历既有事实的提炼收束(不停机/数据驱动/最小改动/团队协作),不引入新事实 */
 const ENGINEERING_STYLE_ROWS = [

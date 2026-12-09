@@ -41,7 +41,7 @@ const PRINT_SUMMARIES: Record<Track, string> = {
 /** 技能板块整合(按方向):板块名 → 技能名列表(从 API 技能池按名匹配,带 proof) */
 const TRACK_SKILLS: Record<Track, Array<{ board: string; names: string[]; note?: string }>> = {
   ai: [
-    { board: "AI 工程", names: ["Agent Harness 二开", "多 Agent 落地", "记忆系统", "上下文工程", "LangChain/LangGraph", "MCP 协议", "RAG", "Skill-Hub 落地", "DeepAgent 落地", "Agent 评测体系"], note: "自费 Claude Code ¥30,000+ · AI 结对是日常" },
+    { board: "AI 工程", names: ["Agent Harness 二开", "多 Agent 落地", "记忆系统", "上下文工程", "LangChain/LangGraph", "MCP 协议", "RAG", "Skill-Hub 落地", "DeepAgent 落地", "Agent 评测体系"], note: "自费 Claude Code ¥10,000+ · AI 结对是日常" },
     { board: "工程基建 · CICD", names: ["微服务架构", "不停机迁移", "K8s", "分布式系统", "Kafka+Flink 可观测", "Docker/CI-CD", "Nginx", "Linux Shell"] },
     { board: "后端与前端", names: ["Java", "Spring Boot/Cloud", "JUC 并发", "自研框架", "MySQL 分片", "Redis 集群", "TypeScript/Node", "React/Vue", "Python", "Rust"] },
   ],
