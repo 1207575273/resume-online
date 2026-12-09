@@ -66,14 +66,14 @@ function StatChip({ stat, armed, index }: { stat: Stat; armed: boolean; index: n
   return (
     <div
       aria-label={`${full}，${stat.label}`}
-      className="flex w-[calc(50%-0.375rem)] shrink-0 flex-col gap-1 rounded-[14px] border border-[var(--hairline)] bg-[var(--surface)] px-4 py-3 sm:w-[192px]"
+      className="flex min-w-[calc(50%-0.375rem)] shrink-0 flex-col gap-1 rounded-[14px] border border-[var(--hairline)] bg-[var(--surface)] px-4 py-3 sm:min-w-[192px]"
     >
       <span className="stat-chip-num" aria-hidden="true">
         {stat.prefix && <span className="stat-unit">{stat.prefix}</span>}
         {display.toLocaleString("zh-Hans-CN", { useGrouping: false, minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
         {stat.suffix && <span className="stat-unit">{stat.suffix}</span>}
       </span>
-      <span className="text-[11.5px] whitespace-nowrap text-[var(--text-dim)]" aria-hidden="true">
+      <span className="text-[11.5px] leading-snug text-[var(--text-dim)]" aria-hidden="true">
         {stat.label}
       </span>
     </div>

@@ -111,6 +111,8 @@ export async function GET(request: Request) {
    */
   const PRINT_OVERRIDES: Array<{
     match: RegExp;
+    /** 展示名覆写(合并卡用,如 skill-hub & sp-skills);缺省用 API 项目名 */
+    name?: string;
     description: string;
     highlights: string[];
     tech?: string[];
@@ -162,6 +164,19 @@ export async function GET(request: Request) {
       tech: ["Claude Code", "FastAPI", "React", "LiteLLM", "SQLite"],
     },
     {
+      // skill-hub & sp-skills 合并卡(PDF 版式:5 页预算下省一张卡框;两卡文案本就互引,双名保留不丢项目)
+      match: /skill-hub/,
+      name: "skill-hub & sp-skills — Agent Skill 生态",
+      description:
+        "蓝凌企业 SkillHub(100+)实践的开源化延伸:sp-skills 沉淀 Skill 本体(8 个独立可用,一条 npx 命令装进任意工程),skill-hub 负责团队分发——门户网站选 skill → 服务端渲染安装脚本 → 一条命令装进 Claude Code / Codex / WorkBuddy,零安装零依赖。",
+      highlights: [
+        "集与分发双层架构:从企业内发现 Skill 流通问题,到开源化验证;覆盖数据查询 / 信息采集 / 内容生产 / 研发排查四大类",
+        "安全设计:数据 skill 两层只读拦截(应用层门禁 + 引擎强制),凭证 example 模板 + 提交钩子拦截永不入库;PolyForm 双重授权边界清晰",
+        "Anthropic Agent Skills 规范包格式,客户端支持收敛为一张适配表;Spring Boot 4.1 + PostgreSQL 17 + React 19(TS strict)monorepo 全栈",
+      ],
+      tech: ["Spring Boot", "PostgreSQL", "React 19", "TypeScript", "Claude Code Skills", "Docker"],
+    },
+    {
       // 讯飞渲染引擎:履历区已有「架构升级」主句,本卡补 v4 素材里的工程细节(双引擎/锁/监控),与履历互补不重复
       match: /渲染引擎/,
       description:
@@ -193,12 +208,11 @@ export async function GET(request: Request) {
   ].filter((x): x is NonNullable<typeof x> => Boolean(x));
   const pdfProjects = track === "java" ? javaOrder : [
     pick(/teamspace/i),
-    pick(/landray-claw/),
+    // landray-claw 不进 AI 版项目区(主人要求弱化;蓝凌经历仍在工作经历区完整呈现)
     pick(/lessie/i),
     pick(/ccode/i),
     pick(/open-go-work/i),
-    pick(/skill-hub/),
-    pick(/sp-skills/),
+    pick(/skill-hub/), // sp-skills 已并入上卡(PDF 合并版,网站端两卡仍独立)
     pick(/渲染引擎/),
     pick(/本站|codeyang-resume/),
   ].filter((x): x is NonNullable<typeof x> => Boolean(x));
@@ -206,6 +220,7 @@ export async function GET(request: Request) {
   const projectCards = pdfProjects
     .map((pr) => {
       const override = PRINT_OVERRIDES.find((o) => o.match.test(pr.name));
+      const shownName = override?.name ?? pr.name;
       const description = override?.description ?? pr.description;
       const highlights = override ? override.highlights : (pr.highlights ?? []);
       const tech = override?.tech ?? pr.tech ?? [];
@@ -217,7 +232,7 @@ export async function GET(request: Request) {
         ? `<a class="os-m" href="${esc(pr.link)}">${pr.kind === "company" ? "官网" : /github/i.test(pr.link) ? "GitHub 源码" : "链接"} ↗</a>`
         : "";
       return `<div class="os">
-    <div class="os-h"><span class="os-n">${esc(pr.name)}${kindTag}</span>${link}</div>
+    <div class="os-h"><span class="os-n">${esc(shownName)}${kindTag}</span>${link}</div>
     <div class="os-d">${esc(description)}</div>
     ${highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
     ${tech.length ? `<div class="os-tg">${tech.map((t) => `<span class="ex-tgi">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -248,7 +263,7 @@ export async function GET(request: Request) {
   const CERT_LINE = "PMP 项目管理专业认证 · 高中教师资格证（为理解教育业务场景考取） · 计算机三级数据库";
 
   const eduSection = d.education.length
-    ? `<div class="sc">
+    ? `<div class="sc edu-compact">
   ${sec("教育背景", "04")}
   ${d.education
     .map(
