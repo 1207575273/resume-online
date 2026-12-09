@@ -137,7 +137,7 @@ server.on("upgrade", (req, socket, head) => {
 
 server.listen(config.PORT, config.HOST, () => {
   console.log(
-    `[chat] listening on ${config.HOST}:${config.PORT} model=${config.MODEL} claude=${config.CLAUDE_CMD} maxTurns=${config.MAX_TURNS}`,
+    `[chat] listening on ${config.HOST}:${config.PORT} backend=${config.BACKEND} model=${config.BACKEND === "litellm" ? config.LITELLM_MODEL : config.MODEL} claude=${config.CLAUDE_CMD} maxTurns=${config.MAX_TURNS}`,
   );
 });
 

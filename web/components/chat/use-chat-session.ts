@@ -49,6 +49,7 @@ type ServerFrame =
   | { type: "ask_user"; question?: string; options?: unknown; allowCustom?: boolean }
   | { type: "ask_user_timeout" }
   | { type: "session_end"; reason?: string }
+  | { type: "notice"; text?: string }
   | { type: "error"; message?: string };
 
 export interface ChatSessionApi {
@@ -57,11 +58,21 @@ export interface ChatSessionApi {
   messages: ChatMessage[];
   /** 当前待回答的 ask_user（无则 null） */
   pendingAsk: AskMessage | null;
+  /** 当前选择的 LiteLLM 模型（glm-5.3 / glm-5.4） */
+  model: string;
+  /** 切换模型：WS 在线时即时下发；新对话（重连/重开）时自动跟随 */
+  setModel(m: string): void;
   open(): void;
   close(): void;
   send(text: string): void;
   answer(payload: AskAnswerPayload): void;
 }
+
+/** 可选模型（与服务端 config.LITELLM_MODELS 白名单保持一致） */
+export const CHAT_MODELS = ["glm-5.3", "glm-5.4"] as const;
+/** 默认模型:glm-5.3 上游冷却期间(2026-12)以 5.4 为主力,恢复后可切回 */
+export const DEFAULT_CHAT_MODEL = "glm-5.4";
+const MODEL_STORAGE_KEY = "resume-chat-model";
 
 /** 单条输入上限（§5：≤4000 字符/条）；chat-widget 的输入框 maxLength 同源引用 */
 export const MAX_INPUT = 4000;
@@ -74,6 +85,11 @@ export function useChatSession(): ChatSessionApi {
   const [visible, setVisible] = useState(false);
   const [state, setState] = useState<ChatState>("idle");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [model, setModelState] = useState<string>(() => {
+    if (typeof window === "undefined") return CHAT_MODELS[0];
+    const saved = window.localStorage.getItem(MODEL_STORAGE_KEY) ?? "";
+    return (CHAT_MODELS as readonly string[]).includes(saved) ? saved : DEFAULT_CHAT_MODEL;
+  });
 
   // 同步镜像：WS 回调里不能依赖 state/messages 的闭包值（避免竞态，如 session_end 与 onclose 先后）
   const stateRef = useRef<ChatState>("idle");
@@ -86,6 +102,7 @@ export function useChatSession(): ChatSessionApi {
   const unmountedRef = useRef(false);
   const pingTimerRef = useRef<number | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
+  const modelRef = useRef<string>(model);
 
   const applyState = useCallback((next: ChatState) => {
     stateRef.current = next;
@@ -208,6 +225,14 @@ export function useChatSession(): ChatSessionApi {
           break;
         }
 
+        case "notice": {
+          const text = frame.text?.trim();
+          if (!text) break;
+          const id = nextId();
+          applyMessages(prev => [...prev, { id, role: "notice", tone: "info", text }]);
+          break;
+        }
+
         case "error": {
           // 单轮出错：提示后回到可输入态，不终结会话
           const id = nextId();
@@ -248,6 +273,14 @@ export function useChatSession(): ChatSessionApi {
         // 服务端随后推 session_ready；这里兜底切 ready（重连场景服务端可能不重发）
         if (stateRef.current === "connecting") applyState("ready");
         startPing(ws);
+        // 非默认模型：连上即下发（LLM 懒启动,首条消息前都来得及）
+        if (modelRef.current !== DEFAULT_CHAT_MODEL) {
+          try {
+            ws.send(JSON.stringify({ type: "set_model", model: modelRef.current }));
+          } catch {
+            /* 发送失败忽略：默认模型兜底 */
+          }
+        }
       };
 
       ws.onmessage = (ev: MessageEvent) => {
@@ -340,6 +373,28 @@ export function useChatSession(): ChatSessionApi {
     // connecting/ready/asking：会话仍活，重开即恢复（同 sessionId）
   }, [applyMessages, detachWs, startSession]);
 
+  const setModel = useCallback(
+    (m: string) => {
+      if (!(CHAT_MODELS as readonly string[]).includes(m) || m === modelRef.current) return;
+      modelRef.current = m;
+      setModelState(m);
+      try {
+        window.localStorage.setItem(MODEL_STORAGE_KEY, m);
+      } catch {
+        /* 隐私模式等存储失败忽略 */
+      }
+      const ws = wsRef.current;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify({ type: "set_model", model: m }));
+        } catch {
+          /* 下次连接时 onopen 会补发 */
+        }
+      }
+    },
+    [],
+  );
+
   const close = useCallback(() => {
     // 只收起 UI；WS 与会话保留，重开恢复
     setVisible(false);
@@ -405,5 +460,5 @@ export function useChatSession(): ChatSessionApi {
     };
   }, [detachWs]);
 
-  return { visible, state, messages, pendingAsk, open, close, send, answer };
+  return { visible, state, messages, pendingAsk, model, setModel, open, close, send, answer };
 }

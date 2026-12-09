@@ -194,6 +194,12 @@ export function createGateway({ config, db, guards, claudeFactory }) {
 
       /** claude 进程退出（A2 契约：code + 'exit'|'signal'|'killed'|'error'）：结束会话（幂等） */
       onExit(code, reason) {
+        // 换血(0 轮切模型 kill 旧会话):静默退出,会话保活等新模型重建
+        if (state.rebuilding) {
+          state.rebuilding = false;
+          console.log(`[chat] 模型换血:旧 LLM 会话退出 id=${state.sessionId}`);
+          return;
+        }
         console.log(`[chat] claude 进程退出 id=${state.sessionId} code=${code} reason=${reason}`);
         endSessionInternal(state, "server");
       },
@@ -230,7 +236,8 @@ export function createGateway({ config, db, guards, claudeFactory }) {
         sessionId: state.sessionId,
         systemPrompt,
         claudeCmd: config.CLAUDE_CMD,
-        model: config.MODEL,
+        // litellm 后端用会话选择的模型(set_model)或默认;claude CLI 后端维持原 MODEL
+        model: config.BACKEND === "litellm" ? state.llmModel ?? config.LITELLM_MODEL : config.MODEL,
         maxTurns: config.MAX_TURNS,
         ...callbacks,
       });
@@ -242,7 +249,7 @@ export function createGateway({ config, db, guards, claudeFactory }) {
       return;
     }
     state.starting = false;
-    console.log(`[chat] claude 会话已启动 id=${state.sessionId} model=${config.MODEL}`);
+    console.log(`[chat] claude 会话已启动 id=${state.sessionId} backend=${config.BACKEND} model=${config.BACKEND === "litellm" ? state.llmModel ?? config.LITELLM_MODEL : config.MODEL}`);
     // PTY 启动前排队的用户输入按序补发
     const queued = state.pending.splice(0);
     for (const text of queued) sendToPty(state, text);
@@ -318,6 +325,36 @@ export function createGateway({ config, db, guards, claudeFactory }) {
 
     if (msg.type === "ping") {
       // 应用层 ping 忽略：传输层心跳由 ws 协议自带 pong 承担
+      return;
+    }
+
+    if (msg.type === "set_model") {
+      // 模型切换(仅 litellm 后端):
+      //   未启动/启动中 → 直接记 llmModel(factory 调用时才求值,赶得上)
+      //   已启动但 0 轮 → 换血:kill 旧会话静默退出,下条消息以新模型重建(history 为空无损)
+      //   已有对话 → 提示新对话后生效(避免丢上下文)
+      if (config.BACKEND !== "litellm") return;
+      const m = String(msg.model ?? "");
+      if (!config.LITELLM_MODELS.includes(m)) {
+        sendError(state, `不支持的模型：${m}`);
+        return;
+      }
+      if (state.claude && state.turnCount > 0) {
+        ws.send(JSON.stringify({ type: "notice", text: "对话进行中，开启新对话后模型切换生效" }));
+        return;
+      }
+      if (state.claude) {
+        state.rebuilding = true;
+        try {
+          state.claude.kill();
+        } catch {
+          /* kill 失败也继续:旧会话空闲无害 */
+        }
+        state.claude = null;
+      }
+      state.llmModel = m;
+      console.log(`[chat] 会话模型切换 id=${state.sessionId} model=${m} turn=${state.turnCount}`);
+      ws.send(JSON.stringify({ type: "notice", text: `已切换到 ${m.toUpperCase()}` }));
       return;
     }
 

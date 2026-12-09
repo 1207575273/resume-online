@@ -46,6 +46,11 @@ export function loadConfig(env = process.env) {
     LITELLM_BASE_URL: toStr(env.CHAT_LITELLM_BASE_URL, "http://ogw-litellm:4000"),
     LITELLM_API_KEY: toStr(env.CHAT_LITELLM_API_KEY, "sk-resume-chat"),
     LITELLM_MODEL: toStr(env.CHAT_LITELLM_MODEL, "glm-5.3"),
+    /** LiteLLM 可选模型白名单(前端 set_model 只允许其中的值);逗号分隔 env 可覆盖 */
+    LITELLM_MODELS: (env.CHAT_LITELLM_MODELS || "glm-5.3,glm-5.4")
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean),
     MODEL: toStr(env.CHAT_MODEL, "sonnet"),
     MAX_TURNS: toInt(env.CHAT_MAX_TURNS, 40),
 

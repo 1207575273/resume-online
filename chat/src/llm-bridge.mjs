@@ -35,7 +35,8 @@ export function createClaudeSession({
   const log = (...args) => console.error(`[llm-bridge ${sessionId}]`, ...args);
   const baseUrl = (env.CHAT_LITELLM_BASE_URL || DEFAULT_BASE).replace(/\/+$/, "");
   const apiKey = env.CHAT_LITELLM_API_KEY || "sk-resume-chat";
-  const llmModel = env.CHAT_LITELLM_MODEL || model;
+  // 优先级:调用方显式传入(gateway 的 set_model/默认配置) > env > 兜底
+  const llmModel = model || env.CHAT_LITELLM_MODEL || "glm-5.3";
 
   /** 会话历史(不含 system;每次请求前置 system) */
   const history = [];

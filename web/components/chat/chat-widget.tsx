@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import {
   useChatSession,
   MAX_INPUT,
+  CHAT_MODELS,
   type AskAnswerPayload,
   type AskMessage,
   type ChatState,
@@ -39,7 +40,7 @@ const STATUS: Record<ChatState, { label: string; dot: string }> = {
 };
 
 export function ChatWidget() {
-  const { visible, state, messages, pendingAsk, open, close, send, answer } = useChatSession();
+  const { visible, state, messages, pendingAsk, model, setModel, open, close, send, answer } = useChatSession();
   const [draft, setDraft] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -219,9 +220,30 @@ export function ChatWidget() {
                 </button>
               </form>
             )}
-            <p className="border-t border-[var(--hairline)] px-4 py-2 text-center text-[11px] leading-snug text-[var(--text-dim)]">
-              AI 助手基于公开简历回答，仅供参考
-            </p>
+            <div className="flex items-center justify-between gap-2 border-t border-[var(--hairline)] px-4 py-2 text-[11px] leading-snug text-[var(--text-dim)]">
+              <p>AI 助手基于公开简历回答，仅供参考</p>
+              <div className="flex shrink-0 items-center gap-1" role="group" aria-label="选择模型">
+                {CHAT_MODELS.map(m => {
+                  const active = model === m;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setModel(m)}
+                      title={m === CHAT_MODELS[0] ? "标准模型" : "更强模型（新对话生效）"}
+                      className={`cursor-pointer rounded-md border px-1.5 py-0.5 font-medium transition-colors duration-200 ${
+                        active
+                          ? "border-[var(--accent)] bg-[var(--chip-bg)] text-[var(--accent)]"
+                          : "border-[var(--hairline)] hover:border-[var(--card-border-hover)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      {m.replace("glm-", "GLM-")}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </footer>
         </section>
       )}
