@@ -90,7 +90,28 @@ const JAVA_PROJECT_CARDS: Array<{
   tech: string[];
 }> = [
   {
-    // 讯飞双雄之一:渲染引擎(履历区写架构升级主线,本卡补工程细节,与 AI 版同源互补)
+    // 公司项目(主人指定顺序):蓝凌 Teamspace → Lessie → 讯飞双雄;个人项目随后;本站不进 Java 版
+    match: /teamspace/i,
+    description:
+      "蓝凌公司级变革项目 · 定制版云端 Agent 工作台(Workbody)——业界头部厂商云端 Coding Agent 工作台模式的企业级落地:需求→原型→研发→测试→交付全生命周期平台内闭环,验证「小团队 × AI Coding」规模化交付。",
+    highlights: [
+      "3 人小组(1 FDE + 1 设计 + 1 项目经理)端到端交付 ~50 万级项目并规模化复制,落地 7 个交付案例,140+ 人日常使用",
+      "基于 K8s 的完全自主可控云端 Agent 平台(OpenSandbox 沙箱 + 钉钉 IM 集成),二开中心/咨询顾问在平台跑通闭环",
+    ],
+    tech: ["K8s", "Claude Code", "钉钉", "OpenSandbox"],
+  },
+  {
+    match: /lessie/i,
+    description:
+      "全球首个 People Search AI Agent(红杉投资,2025.09 全球上线,任职期间融资 $100 万 → $500 万)——负责 Java 服务架构与 LLM 系统基建双主线。",
+    highlights: [
+      "Java 架构主线:单体物理机→Dubbo2→Dubbo3→K8s 不停机迁移,group/version 协议隔离共存同一 Nacos,完整方案文档 + 48 小时并行观察 + 一键回滚",
+      "LLM 系统基建:多模型池化高可用 + 日均 100亿+ Token 五层可观测(LLM/工具/API/业务/Trace 分层采集,Kafka + Flink 实时聚合)",
+    ],
+    tech: ["Dubbo 3", "K8s", "Nacos", "Kafka", "Flink"],
+  },
+  {
+    // 讯飞双雄之一:渲染引擎(履历区写架构升级主线,本卡补工程细节)
     match: /渲染引擎/,
     description:
       "智学网个性化学习报告生成核心引擎,整个产品线的基础设施——统筹解决高并发渲染、复杂模板、数据一致性、系统可观测四个核心问题;年产 8000万+ 文档、支撑 2500+ 学校、TB 级数据。",
@@ -102,7 +123,7 @@ const JAVA_PROJECT_CARDS: Array<{
     tech: ["SpringBoot", "Nacos", "MongoDB", "Redis", "SkyWalking"],
   },
   {
-    // 讯飞双雄之二:数据处理与运营管理平台(Java 后端/数据架构主线王牌)
+    // 讯飞双雄之二:数据处理与运营管理平台
     match: /运营管理平台/,
     description:
       "TB 级数据处理与运营管理平台:30+ 业务模块、100+ Dubbo 服务支撑智学网全域运营——从数据采集、清洗、分片到运营报表的全链路基础设施,运营效率提升 200%。",
@@ -143,17 +164,6 @@ const JAVA_PROJECT_CARDS: Array<{
       "CI/CD 自动构建发布 Win/Mac/Linux 三端安装包(Tauri v2),MIT 开源",
     ],
     tech: ["Rust", "Tauri v2", "TypeScript"],
-  },
-  {
-    match: /本站|codeyang-resume/,
-    description:
-      "2026.09 独立设计开发并部署上线的全栈项目:Next.js 16 全栈 monorepo(前后端分离 + 轻量 DDD 四层),简历版本化内容管理(不可变快照 + 发布指针 + 自动归档),六服务 Docker Compose 容器化,Playwright e2e 公网验收。",
-    highlights: [
-      "简历版本管理系统:内容不可变快照 + 发布指针 + 自动归档;后端轻量 DDD 四层分层,Prisma 7 / PostgreSQL 18",
-      "pino 结构化日志(JSONL + 按天轮转);六服务 Docker Compose 容器化;Playwright e2e 公网验收 8/8 通过",
-      "Nginx 反向代理 + Cloudflare DNS;SEO 全套(meta/结构化数据/主动推送),百度/Google 双收录",
-    ],
-    tech: ["Next.js 16", "TypeScript", "Prisma 7", "PostgreSQL 18", "Docker Compose", "Playwright"],
   },
 ];
 
