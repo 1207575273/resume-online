@@ -31,7 +31,7 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
 ## 入口与证书（edge-gateway）
 
 - 80/443、nginx 和证书续期都由服务器上的独立项目 `~/workspace/edge-gateway` 负责，几个站点共用；本项目只提供自己的站点配置 `deploy/nginx/site/`
-- `./deploy/deploy.sh prod` 会顺带执行 `edge apply resume deploy/nginx/site`；只改 nginx 配置时单独跑这一条就行，检查不通过不会影响线上
+- `./deploy/deploy.sh prod` 会顺带执行 `edge apply resume deploy/nginx/site`；只改 nginx 配置时单独跑这一条就行，检查不通过不会影响线上。分工、注意事项和排障见 `docs/入口与上线说明.md`
 - 看入口和证书状态：`~/workspace/edge-gateway/edge status`
 - 换域名：改 `deploy/nginx/site/site.conf` 里的域名和 `.env` 的 `DOMAIN`，再跑 `deploy.sh prod`，证书自动申请
 

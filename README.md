@@ -126,6 +126,7 @@ pnpm db:seed                # 写入示例简历数据
 - 生产的 80/443 由服务器上独立的 edge-gateway 负责，本项目不映射；db/server/web 只在 compose 内网
 - server 容器启动时先 `prisma migrate deploy` 再起服务
 - 证书：由 edge-gateway 申请和续期
+- **上线、改 nginx、换域名怎么操作，见 [入口与上线说明](docs/入口与上线说明.md)**
 - 所有 compose 服务带 `resume.*` label（含中文名称），Portainer / 运维界面一眼区分
 
 ## 日志（server）
