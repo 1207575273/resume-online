@@ -22,7 +22,7 @@
 ## HTTPS 首次开通（前置：域名 A 记录 → 8.218.79.152）
 
 1. `.env` 填 `DOMAIN=你的域名`、`ACME_EMAIL=邮箱`
-2. `./script/setup-https.sh` —— standalone 模式签发（自动停 nginx 腾 80 端口）→ 渲染 `deploy/nginx/runtime/default.conf`
+2. `./script/setup-https.sh` —— 签发证书并更新 `deploy/nginx/runtime/default.conf` 里的本站段落；同机其他站点的段落不动，nginx 在跑时不停机
 3. `./deploy/deploy.sh prod` —— 443 + certbot 容器（12h 续期循环，nginx 6h reload）
 4. 续期无需人工干预；证书在 named volume `codeyang-resume_certbot-conf`
 

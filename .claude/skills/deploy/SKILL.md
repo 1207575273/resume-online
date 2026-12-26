@@ -36,7 +36,7 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
 - 续期机制（全自动，无需人工干预）：
   - `certbot` 容器每 **12h** 跑 `certbot renew --webroot`
   - `nginx` 容器每 **6h** `nginx -s reload` 吃新证书（compose.prod.yaml 的 command 覆盖）
-- 首次签发/换域名才需要 `./script/setup-https.sh`（standalone 模式临时占 80，签完渲染 `deploy/nginx/runtime/default.conf`）
+- 首次签发/换域名才需要 `./script/setup-https.sh`（nginx 在跑时不停机；只更新 `deploy/nginx/runtime/default.conf` 里的本站段落）
 - 查证书到期：`echo | openssl s_client -connect resume.nodetime.top:443 -servername resume.nodetime.top 2>/dev/null | openssl x509 -noout -dates`
 - 查续期容器：`docker logs codeyang-resume-certbot-1 --tail 20`（安静无输出属正常）
 
