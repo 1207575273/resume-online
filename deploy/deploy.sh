@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 部署入口：./deploy/deploy.sh local|prod
 # local —— HTTP 全栈（开发/内网演示）
-# prod  —— HTTPS 生产（需先跑 script/setup-https.sh）
+# prod  —— 生产（入口和证书由服务器的 edge-gateway 负责，需先装好它）
 set -euo pipefail
 
 MODE="${1:-}"
@@ -17,15 +17,19 @@ COMPOSE=(docker compose --env-file .env -f deploy/compose.yaml)
 
 case "$MODE" in
   local)
+    COMPOSE+=(-f deploy/compose.local.yaml)
     "${COMPOSE[@]}" up -d --build
     echo "✅ 本地栈已启动: http://localhost"
     ;;
   prod)
-    if [[ ! -f deploy/nginx/runtime/default.conf ]]; then
-      echo "缺少 deploy/nginx/runtime/default.conf，先运行 ./script/setup-https.sh 签发证书" >&2
+    EDGE="${EDGE_HOME:-$HOME/workspace/edge-gateway}/edge"
+    if [[ ! -x "$EDGE" ]]; then
+      echo "找不到 edge-gateway（${EDGE}），先装好它，或用 EDGE_HOME 指定位置" >&2
       exit 1
     fi
-    "${COMPOSE[@]}" -f deploy/compose.prod.yaml up -d --build
+    COMPOSE+=(-f deploy/compose.prod.yaml)
+    "${COMPOSE[@]}" up -d --build
+    "$EDGE" apply resume deploy/nginx/site
     DOMAIN="$(grep -E '^DOMAIN=' .env | cut -d= -f2)"
     echo "✅ 生产栈已启动: https://${DOMAIN}"
     ;;

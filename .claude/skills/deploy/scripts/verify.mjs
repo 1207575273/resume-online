@@ -6,7 +6,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, composeFileArgs, resolvePublicBase } from "./lib.mjs";
+import { ROOT, composeFileArgs, isProduction, resolvePublicBase } from "./lib.mjs";
 
 const PUBLIC_BASE = resolvePublicBase();
 console.log(`目标: ${PUBLIC_BASE}`);
@@ -35,9 +35,8 @@ console.log("--- 部署验证 ---");
 
 await check("容器服务在线", () => {
   if (!existsSync(join(ROOT, ".env"))) return false;
-  // 生产栈（prod 叠加 + certbot + chat）6 个；本地栈（无 nginx/certbot）5 个
-  const hasProdOverlay = composeFileArgs().length > 2;
-  const expected = hasProdOverlay ? 6 : 5;
+  // 应用 5 个（db/server/web/pdf/chat）；本地另有自带的 nginx。生产的入口在 edge-gateway，不算在内
+  const expected = isProduction() ? 5 : 6;
   const result = spawnSync(
     "docker",
     ["compose", "--env-file", ".env", ...composeFileArgs(), "ps", "-a", "--status", "running", "-q"],

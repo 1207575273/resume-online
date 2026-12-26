@@ -54,15 +54,15 @@ codeyang-resume-online/
 │   └── lib/                 #   API client / 类型契约镜像 / 工具
 ├── script/                  # 常用脚本
 │   ├── dev.mjs              #   一键本地开发（起 db → 迁移 → 并行 dev）
-│   ├── gen-env.sh           #   生成 .env 与随机令牌
-│   └── setup-https.sh       #   首次签发/续期 Let's Encrypt 证书
+│   └── gen-env.sh           #   生成 .env 与随机令牌
 ├── e2e/                     # Playwright 验收测试与截图
 │   ├── playwright.config.ts
 │   └── tests/               #   页面渲染/主题切换/SEO/接口/安全用例
 ├── deploy/                  # 部署物
-│   ├── compose.yaml         #   本地全栈（db + server + web + nginx）
-│   ├── compose.prod.yaml    #   生产差异层（443 + certbot 自动续期）
-│   ├── nginx/               #   dev / prod 两份 nginx 配置
+│   ├── compose.yaml         #   应用本体（db + server + web + pdf + chat）
+│   ├── compose.local.yaml   #   本地差异层（自带 nginx，HTTP 80）
+│   ├── compose.prod.yaml    #   生产差异层（接入服务器的 edge-gateway）
+│   ├── nginx/               #   local.conf 本地用；site/ 是交给 edge-gateway 的生产配置
 │   └── deploy.sh            #   构建并拉起
 ├── pnpm-workspace.yaml
 └── package.json             # 根：只有 workspace 编排脚本
@@ -109,7 +109,6 @@ pnpm db:migrate             # 开发迁移（生成迁移文件）
 pnpm db:seed                # 写入示例简历数据
 ./deploy/deploy.sh local    # 本地全栈容器化起服（HTTP）
 ./deploy/deploy.sh prod     # 生产部署（HTTPS，需先配好 DNS 与 .env）
-./script/setup-https.sh     # 首次签发证书（deploy:prod 前执行一次）
 ```
 
 ## 环境变量
@@ -119,14 +118,14 @@ pnpm db:seed                # 写入示例简历数据
 - `DATABASE_URL`：本地 `localhost:5432`，容器内 `db:5432`（compose 注入，不共用一份）
 - `INTERNAL_API_TOKEN`：写接口令牌，生产必填
 - `RESUME_API_BASE`：web 服务端取数地址（容器内 `http://server:3001/api/v1`）
-- `DOMAIN` / `ACME_EMAIL`：仅生产 HTTPS 用
+- `DOMAIN`：仅生产用
 
 ## 部署说明
 
 - **无 PM2**：每个容器就是进程（`restart: unless-stopped`，dockerd 托管重启）
-- 仅 nginx 映射宿主机端口（80/443）；db/server/web 只在 compose 内网
+- 生产的 80/443 由服务器上独立的 edge-gateway 负责，本项目不映射；db/server/web 只在 compose 内网
 - server 容器启动时先 `prisma migrate deploy` 再起服务
-- 证书：certbot 容器 webroot 模式 + 循环续期，nginx 定期 reload
+- 证书：由 edge-gateway 申请和续期
 - 所有 compose 服务带 `resume.*` label（含中文名称），Portainer / 运维界面一眼区分
 
 ## 日志（server）

@@ -17,14 +17,13 @@
 | 模式 | 命令 | 场景 |
 |---|---|---|
 | 本地/HTTP | `./deploy/deploy.sh local` | 开发、内网演示、当前公网裸 HTTP 形态 |
-| 生产/HTTPS | `./script/setup-https.sh`（一次性）→ `./deploy/deploy.sh prod` | 域名 DNS 已指向本机后 |
+| 生产/HTTPS | `./deploy/deploy.sh prod` | 服务器已装 edge-gateway、域名 DNS 已指向本机 |
 
 ## HTTPS 首次开通（前置：域名 A 记录 → 8.218.79.152）
 
-1. `.env` 填 `DOMAIN=你的域名`、`ACME_EMAIL=邮箱`
-2. `./script/setup-https.sh` —— 签发证书并更新 `deploy/nginx/runtime/default.conf` 里的本站段落；同机其他站点的段落不动，nginx 在跑时不停机
-3. `./deploy/deploy.sh prod` —— 443 + certbot 容器（12h 续期循环，nginx 6h reload）
-4. 续期无需人工干预；证书在 named volume `codeyang-resume_certbot-conf`
+1. 装好 `~/workspace/edge-gateway`（见它的 README），`.env` 填 `DOMAIN`
+2. `./deploy/deploy.sh prod` —— 起容器、把站点配置交给 edge-gateway，缺证书自动申请
+3. 续期无需人工干预；状态看 `~/workspace/edge-gateway/edge status`
 
 ## 内容发布 / 回滚
 
@@ -61,6 +60,6 @@ E2E_BASE_URL=http://8.218.79.152 E2E_API_BASE=http://8.218.79.152 pnpm test
 
 ## 密钥与安全
 
-- `.env`（600 权限）：`POSTGRES_PASSWORD` / `INTERNAL_API_TOKEN`（写接口令牌）/ `DOMAIN` / `ACME_EMAIL`
+- `.env`（600 权限）：`POSTGRES_PASSWORD` / `INTERNAL_API_TOKEN`（写接口令牌）/ `DOMAIN`
 - 公网暴露面：仅 GET 读接口 + 首页；写操作双保险（nginx 403 + token 401）
 - 如需撤销泄露的 token：改 `.env` 的 `INTERNAL_API_TOKEN` → `docker compose up -d --force-recreate server`

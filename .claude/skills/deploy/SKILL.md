@@ -5,9 +5,8 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
 
 # 部署技能（codeyang-resume-online）
 
-本项目是容器化部署：生产为 `db / server / web / chat / nginx / certbot` 六服务
-（`deploy/compose.yaml` + 叠加 `deploy/compose.prod.yaml`：443 + TLS + 证书自动续期；
-`pdf` 服务为容器化预案、默认 profiles 门控不启动），
+本项目是容器化部署：生产为 `db / server / web / pdf / chat` 五服务
+（`deploy/compose.yaml` + 叠加 `deploy/compose.prod.yaml`：接入服务器的 edge-gateway，nginx 和证书不在本项目里），
 内容发布走「简历版本管理 API」。**所有操作先看本文件，脚本在 `scripts/`，排错在 `references/runbook.md`。**
 
 ## 环境事实（先记住这些）
@@ -20,7 +19,7 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
   两个已踩平的坑：① 中文渲染依赖宿主机字体（已装 `fonts-noto-cjk`，2026-09-07，丢了会变框框）；
   ② ~~CF 缓存 .pdf 4 小时~~ 已过时：2026-09-08 起 resume 走灰云直连（A 记录 → 8.218.79.152，DNS only），
   无 CF 代理层；但 nginx 对 .pdf 仍强制 no-store、前端按钮带时间戳参数，双保险保留无害
-- **本机跑的是生产栈（prod 叠加模式，6 容器：db/server/web/chat/nginx/certbot）**，查状态一律带两个 compose 文件：
+- **本机跑的是生产栈（prod 叠加模式，5 容器：db/server/web/pdf/chat）**，查状态一律带两个 compose 文件：
   `docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.prod.yaml ps`
 - ⚠️ **`script/dev.mjs` 起的 dev 栈与生产共用同一个 db 容器/数据库**（同一个 compose project）：
   「先发 dev 预览」的版本发布实际会写生产库并移动发布指针——若线上还是旧代码，新契约内容会当场打破线上页面。
@@ -29,16 +28,12 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
 - 内容发布 = 新建版本 + 发布指针移动；**archived 版本不可复活，回滚 = 以旧内容派生新版本**（领域规则）
 - shell 默认 Node 是 v20，pnpm 11 需要 v22：**先 `nvm use 22`**（deploy.sh 纯 bash + docker，不需要 Node）
 
-## HTTPS 与证书（certbot）
+## 入口与证书（edge-gateway）
 
-- 证书：Let's Encrypt，域名 `resume.nodetime.top`（.env 的 `DOMAIN`），有效期 90 天
-- 存储：named volume `codeyang-resume_certbot-conf`（证书本体）+ `codeyang-resume_certbot-www`（webroot 挑战目录）——**`deploy.sh prod` 重建服务不会动这两个卷，更新代码不影响证书**
-- 续期机制（全自动，无需人工干预）：
-  - `certbot` 容器每 **12h** 跑 `certbot renew --webroot`
-  - `nginx` 容器每 **6h** `nginx -s reload` 吃新证书（compose.prod.yaml 的 command 覆盖）
-- 首次签发/换域名才需要 `./script/setup-https.sh`（nginx 在跑时不停机；只更新 `deploy/nginx/runtime/default.conf` 里的本站段落）
-- 查证书到期：`echo | openssl s_client -connect resume.nodetime.top:443 -servername resume.nodetime.top 2>/dev/null | openssl x509 -noout -dates`
-- 查续期容器：`docker logs codeyang-resume-certbot-1 --tail 20`（安静无输出属正常）
+- 80/443、nginx 和证书续期都由服务器上的独立项目 `~/workspace/edge-gateway` 负责，几个站点共用；本项目只提供自己的站点配置 `deploy/nginx/site/`
+- `./deploy/deploy.sh prod` 会顺带执行 `edge apply resume deploy/nginx/site`；只改 nginx 配置时单独跑这一条就行，检查不通过不会影响线上
+- 看入口和证书状态：`~/workspace/edge-gateway/edge status`
+- 换域名：改 `deploy/nginx/site/site.conf` 里的域名和 `.env` 的 `DOMAIN`，再跑 `deploy.sh prod`，证书自动申请
 
 ## 操作决策树
 
@@ -46,13 +41,13 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
 
 | 用户意图 | 做法 |
 |---|---|
-| **更新代码并发布到生产（本机唯一正确路径）** | `./deploy/deploy.sh prod`（= 双 compose 文件 `up -d --build`，证书/certbot 原样保留）。**web 构建在网络劣化期失败时**（pnpm 大二进制 error 23 / 供应链检查报错）：宿主 `pnpm --filter @resume/web run build` 后用 tar 上下文直打 runner 层镜像（`tar -C /tmp/webctx -cf - Dockerfile -C web/.next standalone -C web/.next static -C web public \| docker build -t codeyang-resume-web:latest -`），再 `up -d --no-build web`；Dockerfile 已带 `--trust-lockfile` + pnpm store cache mount |
-| 部署到无 HTTPS 的内网演示机 | `./deploy/deploy.sh local`（**绝不可在本生产机跑**，会把 nginx 降级成纯 80、丢掉 443 与证书配置） |
+| **更新代码并发布到生产（本机唯一正确路径）** | `./deploy/deploy.sh prod`（= 双 compose 文件 `up -d --build` + `edge apply resume`）。**web 构建在网络劣化期失败时**（pnpm 大二进制 error 23 / 供应链检查报错）：宿主 `pnpm --filter @resume/web run build` 后用 tar 上下文直打 runner 层镜像（`tar -C /tmp/webctx -cf - Dockerfile -C web/.next standalone -C web/.next static -C web public \| docker build -t codeyang-resume-web:latest -`），再 `up -d --no-build web`；Dockerfile 已带 `--trust-lockfile` + pnpm store cache mount |
+| 部署到无 HTTPS 的内网演示机 | `./deploy/deploy.sh local`（**绝不可在本生产机跑**，会和 edge-gateway 抢 80 端口） |
 | 发布简历新版本（内容 JSON 已备好） | `node .claude/skills/deploy/scripts/release.mjs <content.json>`（末尾自动推百度收录） |
 | 手动推百度收录 | `node .claude/skills/deploy/scripts/baidu-push.mjs`（需 `.env` 的 `BAIDU_PUSH_TOKEN`，未配则跳过） |
 | 回滚简历内容到某历史版本 | `node .claude/skills/deploy/scripts/rollback.mjs [版本号]`（不带参数=列出全部版本） |
 | 验证线上健康 | `node .claude/skills/deploy/scripts/verify.mjs` |
-| 首次上 HTTPS / 换域名 | `./script/setup-https.sh` → `./deploy/deploy.sh prod`（详见 runbook） |
+| 首次上线 / 换域名 | 先装好 edge-gateway → `./deploy/deploy.sh prod`（证书自动申请） |
 | 跑 e2e 验收 | `cd e2e && E2E_BASE_URL=https://resume.nodetime.top E2E_API_BASE=https://resume.nodetime.top pnpm test` |
 
 环境变量 `PUBLIC_BASE` 可覆盖默认公网地址（本地验证时设 `http://localhost`）。
@@ -72,7 +67,7 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
 2. `GET /`（首页）→ 200
 3. `GET /api/v1/resume/codeyang` → 姓名/版本号/发布态
 4. `POST /api/v1/resume/codeyang/versions`（无令牌）→ 403（nginx 层拦截即正确）
-5. 生产 6 容器状态 running（本地栈 5 个）
+5. 生产 5 容器状态 running（本地栈 6 个，多一个自带的 nginx）
 
 人工再补两项：浏览器打开公网地址肉眼看版式；改一次主题/点一次下载 PDF。
 
@@ -83,7 +78,7 @@ description: codeyang-resume-online 项目的部署与发布操作手册。当�
 
 ## resume-chat 运维（AI 问答）
 
-生产栈新增第 6 个容器 `chat`（workspace 包 `@resume/chat`，容器内 :3210，**不发布宿主机端口**）：
+生产栈里的 `chat`（workspace 包 `@resume/chat`，容器内 :3210，**不发布宿主机端口**）：
 简历页聊天窗每会话拉起一个常驻 `claude -p` 子进程（stdio pipes + stream-json，非 PTY——claude CLI 拒绝 TTY stdin），
 会话/消息/线索全量入库，供管理后台分析。
 方案与协议见 `docs/ai-chat-plan.md`，本节只讲运维（compose 命令一律带双文件，同上文口径）。
@@ -138,7 +133,7 @@ docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.prod.yam
 | 症状 | 先查 | 常因 |
 |---|---|---|
 | 会话建了但无回复 | `docker logs codeyang-resume-chat-1 --tail 50` | **claude CLI 鉴权失败最常见**：`ANTHROPIC_*` 没进容器（.env 缺项或 compose 未引用），日志见 401 / invalid api key |
-| WS 用一会儿就断 | nginx 错误日志 | `/chat/` 的 `proxy_read_timeout` 偏短，长回答静默期被掐；调大后 reload nginx 容器 |
+| WS 用一会儿就断 | nginx 错误日志 | `/chat/` 的 `proxy_read_timeout` 偏短，长回答静默期被掐；改 `deploy/nginx/site/` 后 `edge apply resume deploy/nginx/site` |
 | 限流误伤自己 | 重启即清 | `security.mjs` 是**内存计数**：`docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.prod.yaml restart chat` 即清零；常态化放行要调 `CHAT_RATE_*` |
 | 容器 unhealthy | `docker logs` ＋ curl `/chat/api/health` | db 未就绪或 `chat/src/schema.sql` 未执行（建表幂等，重起自动补） |
 

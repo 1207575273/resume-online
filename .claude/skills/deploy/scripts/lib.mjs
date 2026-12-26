@@ -2,7 +2,7 @@
  * 部署脚本共享工具（release / verify / baidu-push 经 ESM 相对导入，不受执行时 cwd 影响）。
  * 纯 Node 22，无第三方依赖。
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,11 +21,15 @@ export function resolvePublicBase() {
   return "http://8.218.79.152";
 }
 
-/** compose 双文件参数：nginx runtime 配置已渲染（= 走过 setup-https）时叠加 prod 文件 */
+/** 配了真实域名的是生产机 */
+export function isProduction() {
+  const domain = readEnv().DOMAIN;
+  return Boolean(domain) && !domain.includes("example.com");
+}
+
+/** compose 双文件参数：生产接入服务器的 edge-gateway，本地自带 nginx */
 export function composeFileArgs() {
-  return existsSync(join(ROOT, "deploy/nginx/runtime/default.conf"))
-    ? ["-f", "deploy/compose.yaml", "-f", "deploy/compose.prod.yaml"]
-    : ["-f", "deploy/compose.yaml"];
+  return ["-f", "deploy/compose.yaml", "-f", `deploy/compose.${isProduction() ? "prod" : "local"}.yaml`];
 }
 
 /** .env 解析为 KV 对象（忽略注释行） */

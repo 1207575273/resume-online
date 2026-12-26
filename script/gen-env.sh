@@ -31,5 +31,4 @@ cat <<EOF
 
 生产部署前请再补两个值：
   DOMAIN     你的域名（DNS A 记录指向本机）
-  ACME_EMAIL 证书通知邮箱
 EOF
