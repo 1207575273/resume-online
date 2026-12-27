@@ -130,8 +130,9 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CHAT_MODEL: ${CHAT_MODEL:-sonnet}
       CHAT_BACKEND: ${CHAT_BACKEND:-litellm}
-      CHAT_LITELLM_BASE_URL: http://ogw-litellm:4000
-      CHAT_LITELLM_API_KEY: ${LITELLM_MASTER_KEY:-}
+      # 变量名沿用旧名(LITELLM),实际接的是 open-go-work 的模型网关 magpie,走它的 OpenAI 兼容接口
+      CHAT_LITELLM_BASE_URL: ${CHAT_LITELLM_BASE_URL:-http://magpie:3425}
+      CHAT_LITELLM_API_KEY: ${CHAT_LITELLM_API_KEY:-}
       CHAT_LITELLM_MODEL: ${CHAT_LITELLM_MODEL:-glm-5.3}
       # WS/REST origin 白名单用
       SITE_URL: ${SITE_URL:-http://localhost}
@@ -140,14 +141,13 @@ services:
         condition: service_healthy
     networks:
       - internal
-      - litellm-net
+      - model-gateway
 
 networks:
   internal:
-  litellm-net:
-    name: litellm-net
+  model-gateway:
+    name: ogw-local_default   # open-go-work 模型网关 magpie 所在的网络
     external: true
-    driver: bridge
 
 volumes:
   pgdata:
